@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/library_store.dart';
 import '../models/catalog.dart';
 import 'atlas_view.dart';
+import 'entry_artwork.dart';
 
 const kinds = <String, String>{
   'all': 'همه',
@@ -237,89 +238,175 @@ class HomeView extends StatelessWidget {
   final VoidCallback onMap;
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(20),
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
     children: [
-      Container(
-        padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          gradient: const LinearGradient(
-            colors: [Color(0xff593665), Color(0xff262545), Color(0xff123f48)],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
+      LayoutBuilder(
+        builder: (context, c) => SizedBox(
+          height: c.maxWidth > 800 ? 360 : 300,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/art/coast.webp',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -0.25),
+                  cacheWidth: 1280,
+                  excludeFromSemantics: true,
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x0010161c), Color(0xe610161c)],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 18,
+                  left: 18,
+                  child: const Text(
+                    'LEONIDA / FIELD GUIDE',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      letterSpacing: 2,
+                      color: Colors.white70,
+                      fontSize: 10,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 22,
+                  left: 22,
+                  bottom: 22,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'به لئونیدا خوش آمدی',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 27,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'کشف کن، پیدا کن، علامت بزن.',
+                        style: TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: onMap,
+                        icon: const Icon(Icons.north_east_rounded, size: 18),
+                        label: const Text('کاوش در نقشه'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'به لئونیدا خوش آمدی',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'کشف کن، پیدا کن، علامت بزن.',
-              style: TextStyle(fontSize: 17, color: Color(0xfff0d6e8)),
-            ),
-            const SizedBox(height: 22),
-            FilledButton.icon(
-              onPressed: onMap,
-              icon: const Icon(Icons.explore_outlined),
-              label: const Text('کاوش در نقشه'),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 18),
-      const Text(
-        'اطلاعات منبع‌دار؛ میزان تأیید هر مورد در جزئیات آمده است. نقشه بازسازی جامعهٔ کاربران و تقریبی است.',
-        style: TextStyle(fontSize: 13),
       ),
       const SizedBox(height: 24),
+      Row(
+        children: [
+          Text(
+            'کاوش',
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const Spacer(),
+          Text(
+            '${catalog.entries.length} رکورد · ${catalog.sources.length} منبع',
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
       LayoutBuilder(
         builder: (context, c) => GridView.count(
-          crossAxisCount: c.maxWidth > 900
+          crossAxisCount: c.maxWidth > 1000
               ? 4
-              : c.maxWidth > 550
+              : c.maxWidth > 650
               ? 3
               : 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
           mainAxisExtent:
-              160 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
+              146 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
           children: kinds.entries.where((e) => e.key != 'all').map((e) {
             final count = catalog.entries
-                .where((r) => r.kind == e.key && !r.speculative)
+                .where(
+                  (r) =>
+                      r.kind == e.key &&
+                      (library.speculative || !r.speculative),
+                )
                 .length;
-            return Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => onBrowse(e.key),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            return Semantics(
+              button: true,
+              label: e.value,
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onBrowse(e.key),
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Icon(
-                        kindIcon(e.key),
-                        color: Theme.of(context).colorScheme.primary,
+                      CategoryArtwork(kind: e.key),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x1010161c), Color(0xef10161c)],
+                          ),
+                        ),
                       ),
-                      Text(
-                        e.value,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: Icon(
+                          kindIcon(e.key),
+                          color: Colors.white70,
+                          size: 18,
+                        ),
                       ),
-                      Text(
-                        count == 0
-                            ? 'در انتظار دادهٔ معتبر'
-                            : '$count رکورد قابل نمایش',
-                        style: const TextStyle(fontSize: 11),
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 12,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              e.value,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$count مورد',
+                              style: const TextStyle(
+                                color: Colors.white60,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -329,24 +416,15 @@ class HomeView extends StatelessWidget {
           }).toList(),
         ),
       ),
-      const SizedBox(height: 20),
-      Card(
-        child: ListTile(
-          leading: const Icon(Icons.offline_bolt_outlined),
-          title: const Text('اطلاعات همراهت می‌ماند'),
-          subtitle: const Text(
-            'داده‌ها و نقشه داخل بستهٔ اپ هستند. پیشرفت و یادداشت‌ها روی دستگاه ذخیره می‌شوند؛ از تنظیمات پشتیبان بگیر.',
-          ),
-        ),
+      const SizedBox(height: 18),
+      Text(
+        'نقشهٔ جامعهٔ کاربران و تقریبی است. کاورهای موضوعی، عکس واقعی آیتم‌های بازی نیستند.',
+        style: Theme.of(context).textTheme.bodySmall,
       ),
-      Card(
-        child: ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: const Text('پوشش داده‌ها'),
-          subtitle: Text(
-            '${catalog.entries.length} رکورد از ${catalog.sources.length} منبع؛ شامل داده‌های تکراری بین منابع و موارد تأییدنشده. داده‌های مراحل شامل فهرست و خلاصه‌اند؛ راهنمای قدم‌به‌قدم کامل نیستند.',
-          ),
-        ),
+      const SizedBox(height: 10),
+      Text(
+        'پیشرفت روی همین دستگاه ذخیره می‌شود؛ از تنظیمات پشتیبان بگیر.',
+        style: Theme.of(context).textTheme.bodySmall,
       ),
     ],
   );
@@ -414,7 +492,7 @@ class _CatalogViewState extends State<CatalogView> {
               query = q;
             }),
             decoration: const InputDecoration(
-              hintText: 'جست‌وجوی نام فارسی یا انگلیسی، منطقه…',
+              hintText: 'جست‌وجوی نام، دسته یا منطقه…',
               prefixIcon: Icon(Icons.search),
             ),
           ),
@@ -443,64 +521,75 @@ class _CatalogViewState extends State<CatalogView> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Wrap(
-            spacing: 12,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            title: Text(
+              'فیلترها · ${entries.length} مورد',
+              style: const TextStyle(fontSize: 12),
+            ),
             children: [
-              SizedBox(
-                width: 140,
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  value: source,
-                  items: [
-                    const DropdownMenuItem(
-                      value: 'all',
-                      child: Text('همهٔ منابع'),
+              Wrap(
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 140,
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      value: source,
+                      items: [
+                        const DropdownMenuItem(
+                          value: 'all',
+                          child: Text('همهٔ منابع'),
+                        ),
+                        ...widget.catalog.sources.map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.id, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                      ],
+                      onChanged: (s) => setState(() {
+                        source = s!;
+                      }),
                     ),
-                    ...widget.catalog.sources.map(
-                      (s) => DropdownMenuItem(
-                        value: s.id,
-                        child: Text(s.id, overflow: TextOverflow.ellipsis),
-                      ),
+                  ),
+                  SizedBox(
+                    width: 160,
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      value: category,
+                      items: [
+                        const DropdownMenuItem(
+                          value: 'all',
+                          child: Text('همهٔ دسته‌ها'),
+                        ),
+                        ...categories.map(
+                          (s) => DropdownMenuItem(
+                            value: s,
+                            child: Text(s, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                      ],
+                      onChanged: (s) => setState(() {
+                        category = s!;
+                      }),
                     ),
-                  ],
-                  onChanged: (s) => setState(() {
-                    source = s!;
-                  }),
-                ),
-              ),
-              SizedBox(
-                width: 160,
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  value: category,
-                  items: [
-                    const DropdownMenuItem(
-                      value: 'all',
-                      child: Text('همهٔ دسته‌ها'),
-                    ),
-                    ...categories.map(
-                      (s) => DropdownMenuItem(
-                        value: s,
-                        child: Text(s, overflow: TextOverflow.ellipsis),
-                      ),
-                    ),
-                  ],
-                  onChanged: (s) => setState(() {
-                    category = s!;
-                  }),
-                ),
-              ),
-              FilterChip(
-                label: const Text('فقط نام‌های مشخص'),
-                selected: namedOnly,
-                onSelected: (v) => setState(() {
-                  namedOnly = v;
-                }),
-              ),
-              Text(
-                '${entries.length} مورد',
-                style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  FilterChip(
+                    label: const Text('فقط نام‌های مشخص'),
+                    selected: namedOnly,
+                    onSelected: (v) => setState(() {
+                      namedOnly = v;
+                    }),
+                  ),
+                  Text(
+                    '${entries.length} مورد',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
               ),
             ],
           ),
@@ -539,32 +628,78 @@ class EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hidden = entry.spoiler && !library.spoilers;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-        onTap: onTap,
-        leading: CircleAvatar(
-          child: Icon(hidden ? Icons.lock_outline : kindIcon(entry.kind)),
-        ),
-        title: Text(
-          hidden ? 'محتوای دارای اسپویل' : entry.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          '${entry.status} · ${entry.sourceId}${entry.position != null ? ' · موقعیت ${entry.position!.precision}' : ''}',
-          maxLines: 2,
-          style: const TextStyle(fontSize: 11),
-        ),
-        trailing: IconButton(
-          tooltip: 'علاقه‌مندی',
-          icon: Icon(
-            library.favorites.contains(entry.id)
-                ? Icons.bookmark_rounded
-                : Icons.bookmark_border_rounded,
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 108,
+                height: 108,
+                child: EntryArtwork(entry: entry, hidden: hidden),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 0, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        hidden ? 'محتوای دارای اسپویل' : entry.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        entry.status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        hidden ? 'برای نمایش لمس کن' : entry.category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'علاقه‌مندی',
+                onPressed: () => perform(
+                  context,
+                  () => library.toggle('favorites', entry.id),
+                ),
+                iconSize: 20,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  library.favorites.contains(entry.id)
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                ),
+              ),
+            ],
           ),
-          onPressed: () =>
-              perform(context, () => library.toggle('favorites', entry.id)),
         ),
       ),
     );
@@ -647,6 +782,17 @@ class _EntryDetailsState extends State<EntryDetails> {
                   ),
                 ],
               ),
+              SizedBox(
+                height: 190,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: EntryArtwork(
+                    entry: e,
+                    hidden: e.spoiler && !l.spoilers && !revealed,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               if (e.spoiler && !l.spoilers && !revealed) ...[
                 const EmptyView(
                   text: 'این مورد ممکن است داستان یا محل رازها را آشکار کند.',
@@ -951,7 +1097,7 @@ class SettingsView extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       const Text(
-        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.1.0+2',
+        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.2.0+3',
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 20),
@@ -1213,6 +1359,28 @@ class _ComparisonDialogState extends State<ComparisonDialog> {
                 a.title,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 100,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: EntryArtwork(entry: a),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: EntryArtwork(entry: b),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
               DropdownButton<String>(
                 isExpanded: true,
                 value: b.id,

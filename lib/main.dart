@@ -16,6 +16,7 @@ Future<void> main() async {
       'GTADB / Yanis v16 basemap': 'licenses/ATLAS_MAP_ATTRIBUTION.md',
       'Leonida Players': 'licenses/LEONIDA_PLAYERS_DATA.md',
       'GTA Town public creator feeds': 'licenses/GTA_TOWN_PUBLIC_FEEDS.md',
+      'Original category artwork': 'licenses/VISUAL_ASSETS.md',
     }.entries) {
       yield LicenseEntryWithLineBreaks([
         entry.key,
@@ -58,6 +59,19 @@ class _BootstrapState extends State<Bootstrap> {
         return GuideApp(catalog: snapshot.data!.$1, library: snapshot.data!.$2);
       }
       return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('fa'),
+        supportedLocales: const [Locale('fa')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          fontFamily: 'Vazirmatn',
+          scaffoldBackgroundColor: const Color(0xff0c151c),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xfff3b6c7),
+            brightness: Brightness.dark,
+          ),
+        ),
         home: Scaffold(
           body: Center(
             child: snapshot.hasError
@@ -100,27 +114,78 @@ class GuideApp extends StatelessWidget {
       home: GuideShell(catalog: catalog, library: library),
     ),
   );
-  ThemeData theme(Brightness brightness) => ThemeData(
-    useMaterial3: true,
-    brightness: brightness,
-    fontFamily: 'Vazirmatn',
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xffde7bb6),
+  ThemeData theme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: const Color(0xffedb3bc),
+          brightness: brightness,
+        ).copyWith(
+          primary: dark ? const Color(0xfff3b6c7) : const Color(0xff9b3c63),
+          surface: dark ? const Color(0xff111b21) : const Color(0xfffaf5f3),
+          surfaceContainerLow: dark
+              ? const Color(0xff16232b)
+              : const Color(0xfff0e8e5),
+        );
+    return ThemeData(
+      useMaterial3: true,
       brightness: brightness,
-    ),
-    scaffoldBackgroundColor: brightness == Brightness.dark
-        ? const Color(0xff101218)
-        : const Color(0xfff6f4f7),
-    cardTheme: CardThemeData(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
+      fontFamily: 'Vazirmatn',
+      colorScheme: scheme,
+      scaffoldBackgroundColor: dark
+          ? const Color(0xff0c151c)
+          : const Color(0xfff8f4f1),
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: dark
+            ? const Color(0xff0c151c)
+            : const Color(0xfff8f4f1),
+        toolbarHeight: 62,
       ),
-    ),
-  );
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 70,
+        elevation: 0,
+        backgroundColor: dark
+            ? const Color(0xff0c151c)
+            : const Color(0xfff8f4f1),
+        indicatorColor: scheme.primary.withValues(alpha: 0.12),
+        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 10)),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: dark
+            ? const Color(0xff0c151c)
+            : const Color(0xfff8f4f1),
+        indicatorColor: scheme.primary.withValues(alpha: 0.12),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        side: BorderSide.none,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        isDense: true,
+        fillColor: scheme.surfaceContainerLow,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
 }

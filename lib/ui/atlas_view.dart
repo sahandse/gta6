@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../models/catalog.dart';
+import 'entry_artwork.dart';
 
 class AtlasView extends StatefulWidget {
   const AtlasView({
@@ -263,7 +264,17 @@ class _AtlasViewState extends State<AtlasView> {
                         right: 12,
                         child: Card(
                           child: ListTile(
-                            leading: const Icon(Icons.place),
+                            leading: SizedBox(
+                              width: 54,
+                              height: 54,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: EntryArtwork(
+                                  entry: e,
+                                  showCaption: false,
+                                ),
+                              ),
+                            ),
                             title: Text(
                               e.title,
                               maxLines: 1,
