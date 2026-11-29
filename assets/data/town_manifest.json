@@ -1,0 +1,37 @@
+{
+  "records": 959,
+  "inputs": [
+    {
+      "url": "https://gtatown.com/creators/data/missions.json",
+      "sha256": "980fe2d2ff5b8b2f85eccc3c3e983b71d989a796ab9ea0ea18464d50b305362b",
+      "updated": "2026-11-29",
+      "count": 197,
+      "license": "CC BY 4.0",
+      "attribution": "Source: gtatown.com"
+    },
+    {
+      "url": "https://gtatown.com/creators/data/vehicles.json",
+      "sha256": "c44a0cadc18e42e1a6bd640570d1442c0a3ea0da8893125fbee132d65952688c",
+      "updated": "2026-11-29",
+      "count": 560,
+      "license": "CC BY 4.0",
+      "attribution": "Source: gtatown.com"
+    },
+    {
+      "url": "https://gtatown.com/creators/data/weapons.json",
+      "sha256": "ae58acb6c2cca86da9f8644389a0703226d0b3f578bf28d6390b51cbbaf1222c",
+      "updated": "2026-11-28",
+      "count": 202,
+      "license": "CC BY 4.0",
+      "attribution": "Source: gtatown.com"
+    }
+  ],
+  "catalogSha256": "5898f7972d7ae4bf0505d1de44cb3649adb31a811af6c10a59405afb4de6885b",
+  "byKind": {
+    "missions": 92,
+    "side_missions": 76,
+    "story_tasks": 29,
+    "vehicles": 560,
+    "weapons": 202
+  }
+}

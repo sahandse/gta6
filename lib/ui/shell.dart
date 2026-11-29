@@ -14,6 +14,7 @@ const kinds = <String, String>{
   'characters': 'شخصیت‌ها',
   'missions': 'مراحل اصلی',
   'side_missions': 'مراحل فرعی',
+  'story_tasks': 'کارهای داستانی',
   'secrets': 'رازها',
   'collectibles': 'کلکسیونی‌ها',
   'activities': 'فعالیت‌ها',
@@ -23,7 +24,7 @@ IconData kindIcon(String kind) => switch (kind) {
   'vehicles' => Icons.directions_car_rounded,
   'weapons' => Icons.gps_fixed_rounded,
   'characters' => Icons.people_alt_outlined,
-  'missions' || 'side_missions' => Icons.flag_outlined,
+  'missions' || 'side_missions' || 'story_tasks' => Icons.flag_outlined,
   'secrets' => Icons.visibility_outlined,
   'collectibles' => Icons.diamond_outlined,
   'activities' => Icons.sports_esports_outlined,
@@ -317,7 +318,7 @@ class HomeView extends StatelessWidget {
                       Text(
                         count == 0
                             ? 'در انتظار دادهٔ معتبر'
-                            : '$count رکورد غیرحدسی',
+                            : '$count رکورد قابل نمایش',
                         style: const TextStyle(fontSize: 11),
                       ),
                     ],
@@ -343,7 +344,7 @@ class HomeView extends StatelessWidget {
           leading: const Icon(Icons.info_outline),
           title: const Text('پوشش داده‌ها'),
           subtitle: Text(
-            '${catalog.entries.length} رکورد از ${catalog.sources.length} منبع؛ شامل داده‌های تکراری بین منابع و موارد تأییدنشده. راهنمای مراحل هنوز دادهٔ قابل انتشار ندارد.',
+            '${catalog.entries.length} رکورد از ${catalog.sources.length} منبع؛ شامل داده‌های تکراری بین منابع و موارد تأییدنشده. داده‌های مراحل شامل فهرست و خلاصه‌اند؛ راهنمای قدم‌به‌قدم کامل نیستند.',
           ),
         ),
       ),
@@ -397,6 +398,10 @@ class _CatalogViewState extends State<CatalogView> {
         )
         .toList();
     entries.sort((a, b) {
+      if (selected == 'missions') {
+        final ao = a.details['order'] as num?, bo = b.details['order'] as num?;
+        if (ao != null && bo != null) return ao.compareTo(bo);
+      }
       final known = (b.name != null ? 1 : 0) - (a.name != null ? 1 : 0);
       return known != 0 ? known : a.title.compareTo(b.title);
     });
@@ -504,7 +509,7 @@ class _CatalogViewState extends State<CatalogView> {
           child: entries.isEmpty
               ? const EmptyView(
                   text:
-                      'داده‌ای برای این انتخاب موجود نیست.\nبرای مراحل اصلی و فرعی هنوز راهنمای قابل انتشار وارد نشده است.',
+                      'داده‌ای برای این انتخاب موجود نیست.\nعبارت جست‌وجو یا فیلترها را تغییر بده.',
                 )
               : ListView.builder(
                   padding: const EdgeInsets.all(12),
@@ -664,6 +669,29 @@ class _EntryDetailsState extends State<EntryDetails> {
                     if (e.region.isNotEmpty) Chip(label: Text(e.region)),
                   ],
                 ),
+                if (e.sourceId == 'town') EntryFacts(entry: e),
+                if (e.sourceId == 'town' &&
+                    ['vehicles', 'weapons'].contains(e.kind))
+                  OutlinedButton.icon(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => ComparisonDialog(
+                        entry: e,
+                        entries: widget.catalog.entries
+                            .where(
+                              (r) =>
+                                  r.kind == e.kind &&
+                                  r.sourceId == 'town' &&
+                                  (!r.spoiler ||
+                                      widget.library.spoilers ||
+                                      r.id == e.id),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.compare_arrows),
+                    label: const Text('مقایسه با مورد دیگر'),
+                  ),
                 if (e.description.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -722,6 +750,7 @@ class _EntryDetailsState extends State<EntryDetails> {
                       'collectibles',
                       'missions',
                       'side_missions',
+                      'story_tasks',
                       'activities',
                     ].contains(e.kind))
                       OutlinedButton.icon(
@@ -922,7 +951,7 @@ class SettingsView extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       const Text(
-        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.1.0',
+        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.1.0+2',
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 20),
@@ -1033,4 +1062,231 @@ class _BackupDialogState extends State<BackupDialog> {
       ),
     ],
   );
+}
+
+const factLabels = <String, String>{
+  'manufacturer': 'سازنده',
+  'price': 'قیمت در بازی',
+  'seats': 'تعداد صندلی',
+  'drivetrain': 'انتقال قدرت',
+  'real_life': 'الهام از دنیای واقعی',
+  'edition': 'نسخه',
+  'mode': 'حالت بازی',
+  'chapter': 'فصل / مجموعه',
+  'protagonist': 'شخصیت قابل بازی',
+  'order': 'ترتیب در منبع',
+  'clip_size': 'ظرفیت خشاب',
+  'unlock': 'روش دسترسی',
+  'attachments': 'تجهیزات جانبی',
+  'top_speed_mph': 'سرعت بیشینه (مایل بر ساعت)',
+};
+const statLabels = <String, String>{
+  'speed': 'سرعت',
+  'acceleration': 'شتاب',
+  'handling': 'کنترل',
+  'offroad': 'آفرود',
+  'strength': 'استحکام',
+  'damage': 'قدرت آسیب',
+  'fire_rate': 'نرخ شلیک',
+  'accuracy': 'دقت',
+  'range': 'برد',
+};
+String factValue(dynamic value) {
+  if (value == null || value == '') return 'ثبت نشده';
+  return switch (value) {
+    'jason' => 'جیسون',
+    'lucia' => 'لوسیا',
+    'both' => 'هر دو',
+    'either' => 'یکی از دو شخصیت',
+    _ => value.toString(),
+  };
+}
+
+class EntryFacts extends StatelessWidget {
+  const EntryFacts({super.key, required this.entry});
+  final CatalogEntry entry;
+  @override
+  Widget build(BuildContext context) {
+    final d = entry.details,
+        stats = statLabels.entries.where((s) => d.containsKey(s.key)).toList();
+    final fields = factLabels.entries
+        .where((s) => d.containsKey(s.key))
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        ...fields.map(
+          (f) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 110,
+                  child: Text(
+                    f.value,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ),
+                Expanded(child: SelectableText(factValue(d[f.key]))),
+              ],
+            ),
+          ),
+        ),
+        if (stats.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Text(
+            'امتیازهای ثبت‌شده در منبع (از ۱۰)',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const Text(
+            'این نوارها اندازه‌گیری فیزیکی نیستند.',
+            style: TextStyle(fontSize: 11),
+          ),
+          ...stats.map((s) {
+            final v = d[s.key] as num?;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(s.value)),
+                      Text(
+                        v == null ? 'ثبت نشده' : '${v.toString()} / 10',
+                        textDirection: TextDirection.ltr,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  if (v != null)
+                    LinearProgressIndicator(
+                      value: (v / 10).clamp(0, 1),
+                      minHeight: 5,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ],
+        const SizedBox(height: 12),
+        Text(
+          'تاریخ دادهٔ منبع: ${d['datasetUpdated']}',
+          style: const TextStyle(fontSize: 11),
+        ),
+      ],
+    );
+  }
+}
+
+class ComparisonDialog extends StatefulWidget {
+  const ComparisonDialog({
+    super.key,
+    required this.entry,
+    required this.entries,
+  });
+  final CatalogEntry entry;
+  final List<CatalogEntry> entries;
+  @override
+  State<ComparisonDialog> createState() => _ComparisonDialogState();
+}
+
+class _ComparisonDialogState extends State<ComparisonDialog> {
+  late CatalogEntry other = widget.entries.firstWhere(
+    (e) => e.id != widget.entry.id,
+    orElse: () => widget.entry,
+  );
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.entry, b = other, fields = {...statLabels, ...factLabels};
+    return AlertDialog(
+      title: const Text('مقایسهٔ اطلاعات منبع'),
+      content: SizedBox(
+        width: 600,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                a.title,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              DropdownButton<String>(
+                isExpanded: true,
+                value: b.id,
+                items: widget.entries
+                    .map(
+                      (e) => DropdownMenuItem(
+                        value: e.id,
+                        child: Text(
+                          e.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) => setState(() {
+                  other = widget.entries.firstWhere((e) => e.id == v);
+                }),
+              ),
+              const Text(
+                'ستون اول: مورد فعلی · ستون دوم: انتخاب جدید',
+                style: TextStyle(fontSize: 11),
+              ),
+              const SizedBox(height: 12),
+              ...fields.entries
+                  .where(
+                    (f) =>
+                        a.details.containsKey(f.key) ||
+                        b.details.containsKey(f.key),
+                  )
+                  .map(
+                    (f) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${f.value}${statLabels.containsKey(f.key) ? ' (از ۱۰)' : ''}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(factValue(a.details[f.key])),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(factValue(b.details[f.key])),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              const Text(
+                'Source: gtatown.com · CC BY 4.0',
+                style: TextStyle(fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('بستن'),
+        ),
+      ],
+    );
+  }
 }

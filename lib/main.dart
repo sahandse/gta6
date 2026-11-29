@@ -15,6 +15,7 @@ Future<void> main() async {
       'Vazirmatn': 'assets/fonts/OFL.txt',
       'GTADB / Yanis v16 basemap': 'licenses/ATLAS_MAP_ATTRIBUTION.md',
       'Leonida Players': 'licenses/LEONIDA_PLAYERS_DATA.md',
+      'GTA Town public creator feeds': 'licenses/GTA_TOWN_PUBLIC_FEEDS.md',
     }.entries) {
       yield LicenseEntryWithLineBreaks([
         entry.key,
@@ -33,10 +34,17 @@ class Bootstrap extends StatefulWidget {
 class _BootstrapState extends State<Bootstrap> {
   late Future<(Catalog, LibraryStore)> data = load();
   Future<(Catalog, LibraryStore)> load() async {
-    final catalog = Catalog.fromJson(
-      jsonDecode(await rootBundle.loadString('assets/data/catalog.json'))
-          as Map<String, dynamic>,
-    );
+    final base =
+        jsonDecode(await rootBundle.loadString('assets/data/catalog.json'))
+            as Map<String, dynamic>;
+    final town =
+        jsonDecode(await rootBundle.loadString('assets/data/town_catalog.json'))
+            as Map<String, dynamic>;
+    final catalog = Catalog.fromJson({
+      ...base,
+      'records': [...(base['records'] as List), ...(town['records'] as List)],
+      'sources': [...(base['sources'] as List), ...(town['sources'] as List)],
+    });
     final library = LibraryStore(await SharedPreferences.getInstance());
     await library.load();
     return (catalog, library);

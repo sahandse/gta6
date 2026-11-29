@@ -23,6 +23,7 @@ class CatalogEntry {
       sourceVerified = json['sourceVerified'] as bool,
       sourceUrl = json['sourceUrl'] as String,
       details = json['details'] as Map<String, dynamic>,
+      sourceSpoiler = json['spoiler'] as bool? ?? false,
       position = json['position'] == null
           ? null
           : MapPosition.fromJson(json['position'] as Map<String, dynamic>);
@@ -36,19 +37,24 @@ class CatalogEntry {
       sourceUrl;
   final String? name;
   final bool sourceVerified;
+  final bool sourceSpoiler;
   final Map<String, dynamic> details;
   final MapPosition? position;
   String get title => name ?? 'نام نامشخص · ${id.split(':').last}';
   bool get speculative => verification == 'speculative';
-  bool get spoiler => const [
-    'secrets',
-    'missions',
-    'side_missions',
-    'collectibles',
-  ].contains(kind);
+  bool get spoiler =>
+      sourceSpoiler ||
+      const [
+        'secrets',
+        'missions',
+        'side_missions',
+        'story_tasks',
+        'collectibles',
+      ].contains(kind);
   bool get onAtlas => position?.frame == 'atlas-v16';
   String get status => switch (verification) {
     'source_supported' => 'مستند در منبع',
+    'published' => 'گزارش منبع منتشرشده',
     'speculative' => 'حدسی و تأییدنشده',
     _ => 'گزارش جامعهٔ کاربران',
   };

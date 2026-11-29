@@ -18,10 +18,17 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final store = LibraryStore(await SharedPreferences.getInstance());
       await store.load();
-      final catalog = Catalog.fromJson(
-        jsonDecode(File('assets/data/catalog.json').readAsStringSync())
-            as Map<String, dynamic>,
-      );
+      final base =
+          jsonDecode(File('assets/data/catalog.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final town =
+          jsonDecode(File('assets/data/town_catalog.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final catalog = Catalog.fromJson({
+        ...base,
+        'records': [...(base['records'] as List), ...(town['records'] as List)],
+        'sources': [...(base['sources'] as List), ...(town['sources'] as List)],
+      });
       await tester.pumpWidget(GuideApp(catalog: catalog, library: store));
       await tester.pumpAndSettle();
       expect(find.text('به لئونیدا خوش آمدی'), findsOneWidget);
