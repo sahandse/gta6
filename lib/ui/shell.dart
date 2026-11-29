@@ -90,7 +90,7 @@ class _GuideShellState extends State<GuideShell> {
       entry: entry,
       catalog: widget.catalog,
       library: widget.library,
-      onMap: entry.onAtlas
+      onMap: entry.onGameMap
           ? () {
               Navigator.pop(context);
               setState(() {
@@ -136,7 +136,12 @@ class _GuideShellState extends State<GuideShell> {
           page = 1;
         }),
       ),
-      1 => AtlasView(entries: catalog.entries, focus: focus, onOpen: details),
+      1 => AtlasView(
+        entries: catalog.entries,
+        focus: focus,
+        onOpen: details,
+        revealSpoilers: library.spoilers,
+      ),
       2 => CatalogView(
         key: ValueKey('$kind:$favoritesOnly'),
         catalog: catalog,
@@ -249,7 +254,7 @@ class HomeView extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 Image.asset(
-                  'assets/art/coast.webp',
+                  'assets/official/vice-city.webp',
                   fit: BoxFit.cover,
                   alignment: const Alignment(0, -0.25),
                   cacheWidth: 1280,
@@ -323,7 +328,7 @@ class HomeView extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            '${catalog.entries.length} رکورد · ${catalog.sources.length} منبع',
+            '${catalog.visibleEntries.length} رکورد · ${catalog.sources.length} منبع',
             style: Theme.of(context).textTheme.labelSmall,
           ),
         ],
@@ -343,12 +348,8 @@ class HomeView extends StatelessWidget {
           mainAxisExtent:
               146 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
           children: kinds.entries.where((e) => e.key != 'all').map((e) {
-            final count = catalog.entries
-                .where(
-                  (r) =>
-                      r.kind == e.key &&
-                      (library.speculative || !r.speculative),
-                )
+            final count = catalog.visibleEntries
+                .where((r) => r.kind == e.key && !r.speculative)
                 .length;
             return Semantics(
               button: true,
@@ -362,7 +363,10 @@ class HomeView extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      CategoryArtwork(kind: e.key),
+                      CategoryArtwork(
+                        kind: e.key,
+                        entries: catalog.visibleEntries,
+                      ),
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -418,7 +422,7 @@ class HomeView extends StatelessWidget {
       ),
       const SizedBox(height: 18),
       Text(
-        'نقشهٔ جامعهٔ کاربران و تقریبی است. کاورهای موضوعی، عکس واقعی آیتم‌های بازی نیستند.',
+        'نقشهٔ رسمی و مکان‌های منبع جدا هستند. تصویر ناموجود با عکس ساختگی جایگزین نمی‌شود.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 10),
@@ -455,21 +459,21 @@ class _CatalogViewState extends State<CatalogView> {
   @override
   Widget build(BuildContext context) {
     final categories =
-        widget.catalog.entries
+        widget.catalog.visibleEntries
             .where((e) => selected == 'all' || e.kind == selected)
             .map((e) => e.category)
             .where((e) => e.isNotEmpty)
             .toSet()
             .toList()
           ..sort();
-    final entries = widget.catalog.entries
+    final entries = widget.catalog.visibleEntries
         .where(
           (e) =>
               (selected == 'all' || e.kind == selected) &&
               (source == 'all' || e.sourceId == source) &&
               (category == 'all' || e.category == category) &&
               (!namedOnly || e.name != null) &&
-              (widget.library.speculative || !e.speculative) &&
+              !e.speculative &&
               (!widget.favoritesOnly ||
                   widget.library.favorites.contains(e.id)) &&
               e.matches(query),
@@ -815,6 +819,17 @@ class _EntryDetailsState extends State<EntryDetails> {
                     if (e.region.isNotEmpty) Chip(label: Text(e.region)),
                   ],
                 ),
+                if (e.image case final image?) ...[
+                  Text(
+                    image['credit'] as String,
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        openSource(context, image['sourceUrl'] as String),
+                    child: const Text('منبع همین تصویر'),
+                  ),
+                ],
                 if (e.sourceId == 'town') EntryFacts(entry: e),
                 if (e.sourceId == 'town' &&
                     ['vehicles', 'weapons'].contains(e.kind))
@@ -858,14 +873,14 @@ class _EntryDetailsState extends State<EntryDetails> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      'دقت موقعیت: ${p.precision}\nدستگاه مختصات: ${p.frame}${!e.onAtlas ? '\nاین مختصات با نقشهٔ اطلس تطبیق داده نشده است.' : ''}',
+                      'دقت موقعیت: ${p.precision}\nدستگاه مختصات: ${p.frame}${!e.onGameMap ? '\nاین مختصات به قاب نقشهٔ تعاملی منتقل نشده است.' : ''}',
                     ),
                   ),
                 if (widget.onMap != null)
                   OutlinedButton.icon(
                     onPressed: widget.onMap,
                     icon: const Icon(Icons.map_outlined),
-                    label: const Text('نمایش روی نقشهٔ تقریبی'),
+                    label: const Text('نمایش در نقشهٔ مکان‌ها'),
                   ),
                 ExpansionTile(
                   title: const Text('جزئیات ثبت‌شده در منبع'),
@@ -969,7 +984,7 @@ class CollectionView extends StatelessWidget {
   final ValueChanged<CatalogEntry> onOpen;
   @override
   Widget build(BuildContext context) {
-    final saved = catalog.entries
+    final saved = catalog.visibleEntries
         .where(
           (e) =>
               library.favorites.contains(e.id) ||
@@ -1035,15 +1050,6 @@ class SettingsView extends StatelessWidget {
         onChanged: (v) =>
             perform(context, () => library.setting('spoilers', v)),
       ),
-      SwitchListTile(
-        title: const Text('نمایش داده‌های حدسی در دانشنامه'),
-        subtitle: const Text(
-          'از جمله نام خودروها و سلاح‌های تأییدنشدهٔ Leonida API',
-        ),
-        value: library.speculative,
-        onChanged: (v) =>
-            perform(context, () => library.setting('speculative', v)),
-      ),
       const Divider(),
       ListTile(
         leading: const Icon(Icons.copy_all_outlined),
@@ -1085,7 +1091,7 @@ class SettingsView extends StatelessWidget {
         ),
       ),
       const Text(
-        'داده‌های نقشه: GTADB / Map GTA و مشارکت‌کنندگان؛ نقشهٔ Yanis v16 از طریق GTADB، CC BY 4.0. تصویر برای اپ کوچک شده است. مختصات تقریبی‌اند و نقشه رسمی Rockstar نیست.',
+        'داده‌ها و نقشهٔ مکان‌ها: Open GTA 6 Map و مشارکت‌کنندگان، CC BY 4.0؛ نمادهای Lucide با مجوز ISC. پوستر رسمی، تصاویر بازی و آثار Rockstar / Take-Two شامل مجوز آزاد داده‌ها نیستند. مکان‌های جامعهٔ کاربران لزوماً تأیید مستقل نشده‌اند.',
       ),
       TextButton(
         onPressed: () =>
@@ -1097,7 +1103,7 @@ class SettingsView extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       const Text(
-        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.2.0+3',
+        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.3.0+4',
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 20),

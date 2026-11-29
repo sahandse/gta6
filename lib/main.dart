@@ -16,7 +16,9 @@ Future<void> main() async {
       'GTADB / Yanis v16 basemap': 'licenses/ATLAS_MAP_ATTRIBUTION.md',
       'Leonida Players': 'licenses/LEONIDA_PLAYERS_DATA.md',
       'GTA Town public creator feeds': 'licenses/GTA_TOWN_PUBLIC_FEEDS.md',
-      'Original category artwork': 'licenses/VISUAL_ASSETS.md',
+      'Game media rights and credits': 'licenses/GAME_MEDIA_RIGHTS.md',
+      'Open GTA 6 Map': 'licenses/OPEN_GTA_MAP_CC_BY.txt',
+      'Map icon glyphs': 'licenses/OPEN_GTA_MAP_ICONS_ISC.txt',
     }.entries) {
       yield LicenseEntryWithLineBreaks([
         entry.key,
@@ -36,16 +38,42 @@ class _BootstrapState extends State<Bootstrap> {
   late Future<(Catalog, LibraryStore)> data = load();
   Future<(Catalog, LibraryStore)> load() async {
     final base =
-        jsonDecode(await rootBundle.loadString('assets/data/catalog.json'))
+        jsonDecode(await rootBundle.loadString('assets/data/guide_core.json'))
             as Map<String, dynamic>;
     final town =
         jsonDecode(await rootBundle.loadString('assets/data/town_catalog.json'))
             as Map<String, dynamic>;
-    final catalog = Catalog.fromJson({
-      ...base,
-      'records': [...(base['records'] as List), ...(town['records'] as List)],
-      'sources': [...(base['sources'] as List), ...(town['sources'] as List)],
-    });
+    final game =
+        jsonDecode(
+              await rootBundle.loadString('assets/data/game_map_catalog.json'),
+            )
+            as Map<String, dynamic>;
+    final official =
+        jsonDecode(await rootBundle.loadString('assets/official/manifest.json'))
+            as Map<String, dynamic>;
+    final images = <String, dynamic>{
+      for (final id in [
+        'vice-city',
+        'leonida-keys',
+        'port-gellhorn',
+        'ambrosia',
+        'grassrivers',
+        'mount-kalaga',
+      ])
+        'api:locations:$id': official[id],
+      for (final id in [
+        'cal-hampton',
+        'boobie-ike',
+        'dre-quan-priest',
+        'real-dimez',
+        'raul-bautista',
+        'brian-heder',
+      ])
+        'api:characters:$id': official[id],
+      for (final id in ['jason-duval', 'lucia-caminos'])
+        'api:characters:$id': official['jason-lucia'],
+    };
+    final catalog = Catalog.combine([base, town, game], imageOverrides: images);
     final library = LibraryStore(await SharedPreferences.getInstance());
     await library.load();
     return (catalog, library);

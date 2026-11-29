@@ -1,0 +1,805 @@
+{
+  "frame": "open-gta-map-1024",
+  "width": 1024,
+  "height": 1024,
+  "registration": "x=(gx+16384)/32; y=(16384-gy)/32",
+  "officialPoster": {
+    "frame": "official-poster-unregistered",
+    "width": 2994,
+    "height": 4096,
+    "sourceUrl": "https://media-rockstargames-com.akamaized.net/VI/downloads/artwork_wallpapers/Leonida_Map_Poster_Printable.zip",
+    "originalSha256": "7ef9038e6e5ba00d7186dd96bf94d725e139d01d2f3469635ec2c2d8954ceaa2",
+    "copyright": "Rockstar Games / Take-Two Interactive; not CC BY",
+    "changes": "Color-managed to sRGB, resized and WebP encoded; content not generated or reinterpreted"
+  },
+  "icons": {
+    "ahol-street-art": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "ammu-nation": [
+      64,
+      0,
+      64,
+      64
+    ],
+    "arcade": [
+      128,
+      0,
+      64,
+      64
+    ],
+    "atm": [
+      192,
+      0,
+      64,
+      64
+    ],
+    "bank": [
+      256,
+      0,
+      64,
+      64
+    ],
+    "bar": [
+      320,
+      0,
+      64,
+      64
+    ],
+    "base-jump": [
+      384,
+      0,
+      64,
+      64
+    ],
+    "basketball": [
+      448,
+      0,
+      64,
+      64
+    ],
+    "book-swap": [
+      0,
+      64,
+      64,
+      64
+    ],
+    "bus-stop": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "car-wash": [
+      128,
+      64,
+      64,
+      64
+    ],
+    "cinema": [
+      192,
+      64,
+      64,
+      64
+    ],
+    "clothing": [
+      256,
+      64,
+      64,
+      64
+    ],
+    "collectible-card": [
+      320,
+      64,
+      64,
+      64
+    ],
+    "convenience-store": [
+      384,
+      64,
+      64,
+      64
+    ],
+    "drone-race": [
+      448,
+      64,
+      64,
+      64
+    ],
+    "electronics": [
+      0,
+      128,
+      64,
+      64
+    ],
+    "ev-charger": [
+      64,
+      128,
+      64,
+      64
+    ],
+    "fence": [
+      128,
+      128,
+      64,
+      64
+    ],
+    "fire-station": [
+      192,
+      128,
+      64,
+      64
+    ],
+    "fishing": [
+      256,
+      128,
+      64,
+      64
+    ],
+    "footwear": [
+      320,
+      128,
+      64,
+      64
+    ],
+    "gang-operation": [
+      384,
+      128,
+      64,
+      64
+    ],
+    "garage": [
+      448,
+      128,
+      64,
+      64
+    ],
+    "gas-station": [
+      0,
+      192,
+      64,
+      64
+    ],
+    "golf": [
+      64,
+      192,
+      64,
+      64
+    ],
+    "gym": [
+      128,
+      192,
+      64,
+      64
+    ],
+    "haircut": [
+      192,
+      192,
+      64,
+      64
+    ],
+    "hidden-package": [
+      256,
+      192,
+      64,
+      64
+    ],
+    "hospital": [
+      320,
+      192,
+      64,
+      64
+    ],
+    "hunting": [
+      384,
+      192,
+      64,
+      64
+    ],
+    "knife-flight": [
+      448,
+      192,
+      64,
+      64
+    ],
+    "landmark": [
+      0,
+      256,
+      64,
+      64
+    ],
+    "liquor-store": [
+      64,
+      256,
+      64,
+      64
+    ],
+    "magazine": [
+      128,
+      256,
+      64,
+      64
+    ],
+    "marina": [
+      192,
+      256,
+      64,
+      64
+    ],
+    "message-bottle": [
+      256,
+      256,
+      64,
+      64
+    ],
+    "meteorite": [
+      320,
+      256,
+      64,
+      64
+    ],
+    "mini-golf": [
+      384,
+      256,
+      64,
+      64
+    ],
+    "mural": [
+      448,
+      256,
+      64,
+      64
+    ],
+    "nightclub": [
+      0,
+      320,
+      64,
+      64
+    ],
+    "pay-n-spray": [
+      64,
+      320,
+      64,
+      64
+    ],
+    "payday-loan": [
+      128,
+      320,
+      64,
+      64
+    ],
+    "playlist": [
+      192,
+      320,
+      64,
+      64
+    ],
+    "police-station": [
+      256,
+      320,
+      64,
+      64
+    ],
+    "pool": [
+      320,
+      320,
+      64,
+      64
+    ],
+    "public-transport": [
+      384,
+      320,
+      64,
+      64
+    ],
+    "race": [
+      448,
+      320,
+      64,
+      64
+    ],
+    "random-event": [
+      0,
+      384,
+      64,
+      64
+    ],
+    "safe": [
+      64,
+      384,
+      64,
+      64
+    ],
+    "safehouse": [
+      128,
+      384,
+      64,
+      64
+    ],
+    "shooting-range": [
+      192,
+      384,
+      64,
+      64
+    ],
+    "smash-n-grab": [
+      256,
+      384,
+      64,
+      64
+    ],
+    "standout-vehicle": [
+      320,
+      384,
+      64,
+      64
+    ],
+    "street-food": [
+      384,
+      384,
+      64,
+      64
+    ],
+    "stunt-jump": [
+      448,
+      384,
+      64,
+      64
+    ],
+    "tattoo": [
+      0,
+      448,
+      64,
+      64
+    ],
+    "towable-atm": [
+      64,
+      448,
+      64,
+      64
+    ],
+    "treasure": [
+      128,
+      448,
+      64,
+      64
+    ],
+    "under-the-bridge": [
+      192,
+      448,
+      64,
+      64
+    ],
+    "vehicle-rental": [
+      256,
+      448,
+      64,
+      64
+    ],
+    "vehicle-request": [
+      320,
+      448,
+      64,
+      64
+    ],
+    "vehicle-spawn": [
+      384,
+      448,
+      64,
+      64
+    ],
+    "waink-curiosity": [
+      448,
+      448,
+      64,
+      64
+    ],
+    "waink-landmark": [
+      0,
+      512,
+      64,
+      64
+    ],
+    "waink-sculpture": [
+      64,
+      512,
+      64,
+      64
+    ],
+    "weapon-spawn": [
+      128,
+      512,
+      64,
+      64
+    ]
+  },
+  "categories": [
+    {
+      "key": "flamingo",
+      "name": "Cocaine flamingos",
+      "colour": "#ff6fae",
+      "icon": "🦩",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "card",
+      "name": "Collectible cards",
+      "colour": "#ffd166",
+      "icon": "🃏",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "waink",
+      "name": "WAiNK scans",
+      "colour": "#7ae582",
+      "icon": "📷",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "magazine",
+      "name": "Magazines, books and comics",
+      "colour": "#c77dff",
+      "icon": "📚",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "meditation",
+      "name": "Meditation spots",
+      "colour": "#4cc9f0",
+      "icon": "🧘",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "underwater",
+      "name": "Underwater discoveries",
+      "colour": "#2a9df4",
+      "icon": "🐚",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "kenton",
+      "name": "Kenton sets",
+      "colour": "#f4a261",
+      "icon": "🎯",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "playlist",
+      "name": "Unique playlists",
+      "colour": "#e76f51",
+      "icon": "🎵",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "hoop",
+      "name": "Basketball hoops",
+      "colour": "#fb8500",
+      "icon": "🏀",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "bret",
+      "name": "Bret's target decks",
+      "colour": "#a3b18a",
+      "icon": "🦌",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "stunt",
+      "name": "Stunts and stunt jumps",
+      "colour": "#ef476f",
+      "icon": "🏍",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "race",
+      "name": "Races",
+      "colour": "#06d6a0",
+      "icon": "🏁",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "drone",
+      "name": "Drone time trials",
+      "colour": "#90e0ef",
+      "icon": "🛸",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "range",
+      "name": "Shooting ranges",
+      "colour": "#adb5bd",
+      "icon": "🔫",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "arcade",
+      "name": "Video games, pool and mini golf",
+      "colour": "#b8c0ff",
+      "icon": "🕹",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "gang",
+      "name": "Gang operations",
+      "colour": "#d62828",
+      "icon": "💀",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "bank",
+      "name": "Banks and vaults",
+      "colour": "#e9c46a",
+      "icon": "🏦",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "smash",
+      "name": "Smash 'n' Grabs",
+      "colour": "#f77f00",
+      "icon": "💎",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "store",
+      "name": "Stores to stick up",
+      "colour": "#8ecae6",
+      "icon": "🏪",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "fence",
+      "name": "Fences and Pay n Spray",
+      "colour": "#9a8c98",
+      "icon": "🔧",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "other",
+      "name": "Other",
+      "colour": "#ffffff",
+      "icon": "📍",
+      "group": "Other",
+      "pinnable": true
+    },
+    {
+      "key": "package",
+      "name": "Hidden packages",
+      "colour": "#ffb703",
+      "icon": "📦",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "meteorite",
+      "name": "Meteorites",
+      "colour": "#b5179e",
+      "icon": "☄️",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "treasure",
+      "name": "Treasures",
+      "colour": "#e0a100",
+      "icon": "💰",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "bottle",
+      "name": "Messages in a bottle",
+      "colour": "#48cae4",
+      "icon": "🍾",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "bookswap",
+      "name": "Book swaps",
+      "colour": "#9d4edd",
+      "icon": "📖",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "mural",
+      "name": "1010 murals",
+      "colour": "#ff5d8f",
+      "icon": "🎨",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "streetart",
+      "name": "Ahol Street Art",
+      "colour": "#06d6a0",
+      "icon": "🖌️",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "vehicle",
+      "name": "Standout vehicles",
+      "colour": "#f72585",
+      "icon": "🚗",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "bridge",
+      "name": "Under the bridge",
+      "colour": "#4361ee",
+      "icon": "🌉",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "knife",
+      "name": "Knife flights",
+      "colour": "#4895ef",
+      "icon": "🔪",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "basejump",
+      "name": "BASE jumps and parachuting",
+      "colour": "#3a86ff",
+      "icon": "🪂",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "fishing",
+      "name": "Fishing spots",
+      "colour": "#00b4d8",
+      "icon": "🎣",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "hunting",
+      "name": "Hunting",
+      "colour": "#6a994e",
+      "icon": "🏹",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "event",
+      "name": "Random events",
+      "colour": "#ff006e",
+      "icon": "❗",
+      "group": "Activities",
+      "pinnable": true
+    },
+    {
+      "key": "safe",
+      "name": "Safes",
+      "colour": "#c9a227",
+      "icon": "🔐",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "towatm",
+      "name": "Towable ATMs",
+      "colour": "#2ec4b6",
+      "icon": "🏧",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "payday",
+      "name": "Payday loans",
+      "colour": "#bc6c25",
+      "icon": "💵",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "weapon",
+      "name": "Weapon pickups",
+      "colour": "#8d99ae",
+      "icon": "🧨",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "safehouse",
+      "name": "Safehouses",
+      "colour": "#ffd60a",
+      "icon": "🏠",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "shop",
+      "name": "Shops and services",
+      "colour": "#80ed99",
+      "icon": "🛍",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "food",
+      "name": "Food, bars and clubs",
+      "colour": "#ff9f1c",
+      "icon": "🍔",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "hotel",
+      "name": "Hotels",
+      "colour": "#f15bb5",
+      "icon": "🛏",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "transport",
+      "name": "Transport",
+      "colour": "#00bbf9",
+      "icon": "🚉",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "civic",
+      "name": "Police, hospitals and government",
+      "colour": "#577590",
+      "icon": "🏛",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "leisure",
+      "name": "Leisure and sport",
+      "colour": "#9b5de5",
+      "icon": "🎡",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "nature",
+      "name": "Natural features",
+      "colour": "#52b788",
+      "icon": "🌴",
+      "group": "Places",
+      "pinnable": false
+    },
+    {
+      "key": "building",
+      "name": "Buildings and landmarks",
+      "colour": "#ced4da",
+      "icon": "🏢",
+      "group": "Places",
+      "pinnable": false
+    }
+  ]
+}

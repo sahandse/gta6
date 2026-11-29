@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "api",
+      "url": "https://github.com/jubyuhanna-create/gta-vi",
+      "revision": "72a2b5eee9dd38cae492363d1128b391a8a0dc4e",
+      "license": "MIT",
+      "attribution": "Copyright (c) 2026 Leonida API contributors"
+    }
+  ],
+  "records": [
+    {
+      "id": "api:characters:lucia-caminos",
+      "kind": "characters",
+      "name": "Lucia Caminos",
+      "description": "Lucia's father taught her to fight as soon as she could walk. Fighting for her family landed her in Leonida Penitentiary; after getting out she wants a better life than the one she was handed — and teams up with Jason to take it. The first female protagonist in a mainline 3D GTA.",
+      "category": "Protagonist",
+      "region": "vice-city",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Protagonist",
+        "affiliation": [
+          "Jason Duval"
+        ],
+        "homeLocation": "vice-city",
+        "relationships": [
+          {
+            "characterId": "jason-duval",
+            "relation": "Partner in love and crime"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 1",
+          "Trailer 2",
+          "Official Website",
+          "Official Screenshots"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Lucia Caminos) and Trailers 1 & 2"
+      }
+    },
+    {
+      "id": "api:characters:jason-duval",
+      "kind": "characters",
+      "name": "Jason Duval",
+      "description": "Jason grew up around grifters and crooks. After a stint in the Army trying to shake off his troubled past, he ended up in the Keys doing what he knows best — working for local drug runners. Maybe it's time to try something new.",
+      "category": "Protagonist",
+      "region": "leonida-keys",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Protagonist",
+        "affiliation": [
+          "Lucia Caminos",
+          "Brian Heder"
+        ],
+        "homeLocation": "leonida-keys",
+        "relationships": [
+          {
+            "characterId": "lucia-caminos",
+            "relation": "Partner in love and crime"
+          },
+          {
+            "characterId": "cal-hampton",
+            "relation": "Friend and associate"
+          },
+          {
+            "characterId": "brian-heder",
+            "relation": "Works for him"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 1",
+          "Trailer 2",
+          "Official Website",
+          "Official Screenshots"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Jason Duval) and Trailers 1 & 2"
+      }
+    },
+    {
+      "id": "api:characters:cal-hampton",
+      "kind": "characters",
+      "name": "Cal Hampton",
+      "description": "Jason's friend and associate. Cal is a paranoid homebody who'd rather stay in with a beer, listening in on Coast Guard radio chatter and reading up on conspiracies, than face the world outside.",
+      "category": "Supporting",
+      "region": "leonida-keys",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Supporting",
+        "affiliation": [
+          "Jason Duval"
+        ],
+        "homeLocation": "leonida-keys",
+        "relationships": [
+          {
+            "characterId": "jason-duval",
+            "relation": "Friend and associate"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Cal Hampton)"
+      }
+    },
+    {
+      "id": "api:characters:boobie-ike",
+      "kind": "characters",
+      "name": "Boobie Ike",
+      "description": "A Vice City legend who turned street success into a legitimate-looking empire of real estate, a strip club and a recording studio. Boobie knows business is all about who you know.",
+      "category": "Supporting",
+      "region": "vice-city",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Supporting",
+        "affiliation": [
+          "Only Raw Records"
+        ],
+        "homeLocation": "vice-city",
+        "relationships": [
+          {
+            "characterId": "dre-quan-priest",
+            "relation": "Business partner at Only Raw Records"
+          },
+          {
+            "characterId": "real-dimez",
+            "relation": "Label boss"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Boobie Ike)"
+      }
+    },
+    {
+      "id": "api:characters:dre-quan-priest",
+      "kind": "characters",
+      "name": "Dre'Quan Priest",
+      "description": "Dre'Quan was always more about hustle than talent. After years dealing on the streets, he's set on becoming a music mogul — and he's betting everything on Real Dimez through Only Raw Records.",
+      "category": "Supporting",
+      "region": "vice-city",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Supporting",
+        "affiliation": [
+          "Only Raw Records"
+        ],
+        "homeLocation": "vice-city",
+        "relationships": [
+          {
+            "characterId": "boobie-ike",
+            "relation": "Business partner"
+          },
+          {
+            "characterId": "real-dimez",
+            "relation": "Manager"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Dre'Quan Priest)"
+      }
+    },
+    {
+      "id": "api:characters:real-dimez",
+      "kind": "characters",
+      "name": "Real Dimez (Bae-Luxe & Roxy)",
+      "description": "Bae-Luxe and Roxy are best friends since high school who've already gone viral once. Now signed to Only Raw Records, the rap duo is ready to turn social-media hustle into real stardom.",
+      "category": "Supporting",
+      "region": "vice-city",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Supporting",
+        "affiliation": [
+          "Only Raw Records"
+        ],
+        "homeLocation": "vice-city",
+        "relationships": [
+          {
+            "characterId": "dre-quan-priest",
+            "relation": "Manager"
+          },
+          {
+            "characterId": "boobie-ike",
+            "relation": "Label boss"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Real Dimez)"
+      }
+    },
+    {
+      "id": "api:characters:raul-bautista",
+      "kind": "characters",
+      "name": "Raul Bautista",
+      "description": "A seasoned, charming bank robber who's always looking for new talent — and is willing to take bigger risks than most for a bigger payday.",
+      "category": "Supporting",
+      "region": "",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Supporting",
+        "affiliation": [],
+        "homeLocation": null,
+        "relationships": [],
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Raul Bautista)"
+      }
+    },
+    {
+      "id": "api:characters:brian-heder",
+      "kind": "characters",
+      "name": "Brian Heder",
+      "description": "An old-school drug runner who has been moving product through the Keys since the glory days. Brian lets Jason live rent-free in one of his properties in exchange for help with his business.",
+      "category": "Supporting",
+      "region": "leonida-keys",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "role": "Supporting",
+        "affiliation": [
+          "Leonida Keys drug runners"
+        ],
+        "homeLocation": "leonida-keys",
+        "relationships": [
+          {
+            "characterId": "jason-duval",
+            "relation": "Employer and landlord"
+          }
+        ],
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "evidence": "Rockstar Games — official GTA VI website (Brian Heder)"
+      }
+    },
+    {
+      "id": "api:locations:vice-city",
+      "kind": "locations",
+      "name": "Vice City",
+      "description": "Leonida's sun-soaked metropolis and the beating heart of the state: neon nightlife, beachfront excess, high-rise condos and a constant hustle for clout. The series' iconic city returns in a modern-day setting.",
+      "category": "region",
+      "region": "vice-city",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "region",
+        "region": "vice-city",
+        "landmarks": [
+          "Vice Beach",
+          "Downtown skyline",
+          "Port of Vice City",
+          "Art Deco beachfront hotels"
+        ],
+        "realWorldInspiration": "Miami, Florida",
+        "trailerAppearances": [
+          "Trailer 1",
+          "Trailer 2",
+          "Official Website",
+          "Official Screenshots"
+        ],
+        "sourceCoordinates": {
+          "x": 78,
+          "y": 62
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Places) and Trailers 1 & 2"
+      }
+    },
+    {
+      "id": "api:locations:vice-beach",
+      "kind": "locations",
+      "name": "Vice Beach",
+      "description": "Vice City's beachfront strip of pastel hotels, packed sand, muscle beaches and late-night parties. Featured heavily in both trailers.",
+      "category": "district",
+      "region": "vice-city",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "district",
+        "region": "vice-city",
+        "landmarks": [
+          "Beachfront promenade",
+          "Lifeguard towers",
+          "Ocean-view hotels"
+        ],
+        "realWorldInspiration": "Miami Beach / South Beach",
+        "trailerAppearances": [
+          "Trailer 1",
+          "Trailer 2"
+        ],
+        "sourceCoordinates": {
+          "x": 84,
+          "y": 60
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Vice City section) and trailers"
+      }
+    },
+    {
+      "id": "api:locations:leonida-keys",
+      "kind": "locations",
+      "name": "Leonida Keys",
+      "description": "A long chain of tropical islands stretching south of the mainland, linked by bridges. Laid-back on the surface, home to boat culture, fishing charters and drug runners operating off the coast. Jason Duval lives and works here.",
+      "category": "region",
+      "region": "leonida-keys",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "region",
+        "region": "leonida-keys",
+        "landmarks": [
+          "Overseas bridges",
+          "Marinas and boatyards",
+          "Mangrove islets"
+        ],
+        "realWorldInspiration": "Florida Keys",
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website",
+          "Official Screenshots"
+        ],
+        "sourceCoordinates": {
+          "x": 55,
+          "y": 92
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Places)"
+      }
+    },
+    {
+      "id": "api:locations:grassrivers",
+      "kind": "locations",
+      "name": "Grassrivers",
+      "description": "Vast wetlands of sawgrass, alligators and airboats west of Vice City. A wild, humid frontier where the law thins out and the swamp hides plenty.",
+      "category": "region",
+      "region": "grassrivers",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "region",
+        "region": "grassrivers",
+        "landmarks": [
+          "Airboat trails",
+          "Sawgrass marshes",
+          "Roadside alligator attractions"
+        ],
+        "realWorldInspiration": "The Everglades",
+        "trailerAppearances": [
+          "Trailer 1",
+          "Trailer 2",
+          "Official Website"
+        ],
+        "sourceCoordinates": {
+          "x": 55,
+          "y": 65
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Places)"
+      }
+    },
+    {
+      "id": "api:locations:port-gellhorn",
+      "kind": "locations",
+      "name": "Port Gellhorn",
+      "description": "A faded Gulf Coast town of motels, strip malls and a weathered waterfront. Once a resort destination, now left behind by the boom elsewhere in Leonida.",
+      "category": "region",
+      "region": "port-gellhorn",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "region",
+        "region": "port-gellhorn",
+        "landmarks": [
+          "Run-down motels",
+          "Gulf waterfront",
+          "Industrial port"
+        ],
+        "realWorldInspiration": "Florida Panhandle Gulf Coast towns (e.g. Panama City)",
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "sourceCoordinates": {
+          "x": 18,
+          "y": 22
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Places)"
+      }
+    },
+    {
+      "id": "api:locations:ambrosia",
+      "kind": "locations",
+      "name": "Ambrosia",
+      "description": "A small inland town dominated by its sugar refinery. Bikers, back roads and an industrial edge define Ambrosia's rural, working-class character.",
+      "category": "region",
+      "region": "ambrosia",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "region",
+        "region": "ambrosia",
+        "landmarks": [
+          "Ambrosia sugar refinery",
+          "Biker hangouts",
+          "Sugarcane fields"
+        ],
+        "realWorldInspiration": "Clewiston / Lake Okeechobee area, Florida",
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "sourceCoordinates": {
+          "x": 52,
+          "y": 42
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Places)"
+      }
+    },
+    {
+      "id": "api:locations:mount-kalaga-national-park",
+      "kind": "locations",
+      "name": "Mount Kalaga National Park",
+      "description": "Leonida's northern wilderness: forested trails, rivers and off-road country for hunting, camping and anyone who wants to stay off the grid.",
+      "category": "region",
+      "region": "mount-kalaga-national-park",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "region",
+        "region": "mount-kalaga-national-park",
+        "landmarks": [
+          "Mount Kalaga",
+          "Forest trails",
+          "River crossings"
+        ],
+        "realWorldInspiration": "North Florida forests (e.g. Ocala National Forest)",
+        "trailerAppearances": [
+          "Trailer 2",
+          "Official Website"
+        ],
+        "sourceCoordinates": {
+          "x": 40,
+          "y": 8
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Places)"
+      }
+    },
+    {
+      "id": "api:locations:leonida-penitentiary",
+      "kind": "locations",
+      "name": "Leonida Penitentiary",
+      "description": "State prison where Lucia Caminos served time. Trailer 2 opens on Lucia in custody before her release.",
+      "category": "facility",
+      "region": "",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "facility",
+        "region": null,
+        "landmarks": [
+          "Cell blocks",
+          "Visiting room",
+          "Prison yard"
+        ],
+        "trailerAppearances": [
+          "Trailer 1",
+          "Trailer 2",
+          "Official Website"
+        ],
+        "sourceCoordinates": {
+          "x": 45,
+          "y": 35
+        },
+        "evidence": "Rockstar Games — official GTA VI website (Lucia Caminos) and Trailer 1; map position is a community estimate"
+      }
+    },
+    {
+      "id": "api:radio:trailer-1-soundtrack",
+      "kind": "radio",
+      "name": "Trailer 1 Soundtrack",
+      "description": "",
+      "category": "soundtrack",
+      "region": "",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "soundtrack",
+        "genre": "Heartland Rock",
+        "host": null,
+        "vibe": "Melancholic, slow-burn road-trip energy contrasting Leonida's chaos — set the tone for the reveal.",
+        "notableTracks": [
+          {
+            "title": "Love Is a Long Road",
+            "artist": "Tom Petty",
+            "verified": true,
+            "context": "Trailer 1 (December 2023)"
+          }
+        ],
+        "evidence": "Rockstar Games — GTA VI Trailer 1 (December 5, 2023)"
+      }
+    },
+    {
+      "id": "api:radio:trailer-2-soundtrack",
+      "kind": "radio",
+      "name": "Trailer 2 Soundtrack",
+      "description": "",
+      "category": "soundtrack",
+      "region": "",
+      "sourceId": "api",
+      "verification": "source_supported",
+      "sourceVerified": true,
+      "position": null,
+      "sourceUrl": "https://www.rockstargames.com/VI",
+      "details": {
+        "type": "soundtrack",
+        "genre": "Soul / R&B",
+        "host": null,
+        "vibe": "Sultry, romantic and dangerous — mirrors Jason and Lucia's relationship.",
+        "notableTracks": [
+          {
+            "title": "Hot Together",
+            "artist": "The Pointer Sisters",
+            "verified": true,
+            "context": "Trailer 2 (May 2025)"
+          }
+        ],
+        "evidence": "Rockstar Games — GTA VI Trailer 2 (May 6, 2025)"
+      }
+    }
+  ],
+  "notes": [
+    "Only source-supported characters, regions and trailer soundtrack metadata. Speculative records and obsolete reconstructed places are repository references, not app assets."
+  ]
+}

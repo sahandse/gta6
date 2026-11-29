@@ -24,6 +24,7 @@ class CatalogEntry {
       sourceUrl = json['sourceUrl'] as String,
       details = json['details'] as Map<String, dynamic>,
       sourceSpoiler = json['spoiler'] as bool? ?? false,
+      image = json['image'] as Map<String, dynamic>?,
       position = json['position'] == null
           ? null
           : MapPosition.fromJson(json['position'] as Map<String, dynamic>);
@@ -40,6 +41,7 @@ class CatalogEntry {
   final bool sourceSpoiler;
   final Map<String, dynamic> details;
   final MapPosition? position;
+  final Map<String, dynamic>? image;
   String get title => name ?? 'نام نامشخص · ${id.split(':').last}';
   bool get speculative => verification == 'speculative';
   bool get spoiler =>
@@ -52,15 +54,27 @@ class CatalogEntry {
         'collectibles',
       ].contains(kind);
   bool get onAtlas => position?.frame == 'atlas-v16';
+  bool get onGameMap => position?.frame == 'open-gta-map-1024';
+  bool get visibleInGuide =>
+      !speculative &&
+      name != null &&
+      name!.trim().isNotEmpty &&
+      !const ['atlas', 'players'].contains(sourceId) &&
+      (sourceId != 'api' ||
+          (sourceVerified &&
+              const ['characters', 'locations', 'radio'].contains(kind)));
+
   String get status => switch (verification) {
     'source_supported' => 'مستند در منبع',
     'published' => 'گزارش منبع منتشرشده',
+    'source_map' => 'ثبت‌شده در منبع نقشه',
     'speculative' => 'حدسی و تأییدنشده',
     _ => 'گزارش جامعهٔ کاربران',
   };
-  bool matches(String query) => '$title $description $category $region'
-      .toLowerCase()
-      .contains(query.trim().toLowerCase());
+  bool matches(String query) =>
+      '$title $description $category $region ${details['mapKind'] ?? ''} ${details['sourceType'] ?? ''}'
+          .toLowerCase()
+          .contains(query.trim().toLowerCase());
 }
 
 class DataSource {
@@ -88,6 +102,36 @@ class Catalog {
       throw const FormatException('Duplicate ID');
     }
   }
+  static Catalog combine(
+    List<Map<String, dynamic>> snapshots, {
+    Map<String, dynamic> imageOverrides = const {},
+  }) {
+    final records = <dynamic>[], sources = <dynamic>[];
+    final images = <String, dynamic>{};
+    for (final snapshot in snapshots) {
+      records.addAll(snapshot['records'] as List);
+      sources.addAll(snapshot['sources'] as List);
+      images.addAll(
+        (snapshot['imageOverrides'] as Map<String, dynamic>?) ?? {},
+      );
+    }
+    images.addAll(imageOverrides);
+    return Catalog.fromJson({
+      'schemaVersion': 1,
+      'sources': sources,
+      'records': records.map((dynamic row) {
+        final r = row as Map<String, dynamic>;
+        return {
+          ...r,
+          if (images.containsKey(r['id'])) 'image': images[r['id']],
+        };
+      }).toList(),
+    });
+  }
+
+  late final List<CatalogEntry> visibleEntries = entries
+      .where((e) => e.visibleInGuide)
+      .toList(growable: false);
   final List<CatalogEntry> entries;
   final List<DataSource> sources;
 }

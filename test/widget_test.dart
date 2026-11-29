@@ -24,11 +24,12 @@ void main() {
       final town =
           jsonDecode(File('assets/data/town_catalog.json').readAsStringSync())
               as Map<String, dynamic>;
-      final catalog = Catalog.fromJson({
-        ...base,
-        'records': [...(base['records'] as List), ...(town['records'] as List)],
-        'sources': [...(base['sources'] as List), ...(town['sources'] as List)],
-      });
+      final game =
+          jsonDecode(
+                File('assets/data/game_map_catalog.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final catalog = Catalog.combine([base, town, game]);
       await tester.pumpWidget(GuideApp(catalog: catalog, library: store));
       await tester.pumpAndSettle();
       expect(find.text('به لئونیدا خوش آمدی'), findsOneWidget);
@@ -42,16 +43,19 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('دانشنامه'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'Albany Hotel');
+      await tester.enterText(find.byType(TextField).first, 'Cal Hampton');
       await tester.pumpAndSettle();
-      expect(
-        find.text('Albany Hotel', skipOffstage: true).last,
-        findsOneWidget,
-      );
+      expect(find.text('Cal Hampton', skipOffstage: true).last, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('نقشه'));
       await tester.pumpAndSettle();
-      expect(find.text('3340 نشان'), findsOneWidget);
+      expect(find.text('نقشهٔ رسمی'), findsOneWidget);
+      await tester.tap(find.text('مکان‌های بازی'));
+      await tester.pumpAndSettle();
+      final count = catalog.entries
+          .where((e) => e.onGameMap && e.visibleInGuide && !e.spoiler)
+          .length;
+      expect(find.text('$count نشان'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
