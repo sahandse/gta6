@@ -60,7 +60,8 @@ class _BootstrapState extends State<Bootstrap> {
         'grassrivers',
         'mount-kalaga',
       ])
-        'api:locations:$id': official[id],
+        'api:locations:${id == 'mount-kalaga' ? 'mount-kalaga-national-park' : id}':
+            official[id],
       for (final id in [
         'cal-hampton',
         'boobie-ike',

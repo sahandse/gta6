@@ -19,7 +19,7 @@ void main() {
       final store = LibraryStore(await SharedPreferences.getInstance());
       await store.load();
       final base =
-          jsonDecode(File('assets/data/catalog.json').readAsStringSync())
+          jsonDecode(File('assets/data/guide_core.json').readAsStringSync())
               as Map<String, dynamic>;
       final town =
           jsonDecode(File('assets/data/town_catalog.json').readAsStringSync())
