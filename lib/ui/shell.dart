@@ -1,0 +1,1036 @@
+import 'dart:convert';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../data/library_store.dart';
+import '../models/catalog.dart';
+import 'atlas_view.dart';
+
+const kinds = <String, String>{
+  'all': 'همه',
+  'locations': 'مکان‌ها',
+  'vehicles': 'خودروها',
+  'weapons': 'سلاح‌ها',
+  'characters': 'شخصیت‌ها',
+  'missions': 'مراحل اصلی',
+  'side_missions': 'مراحل فرعی',
+  'secrets': 'رازها',
+  'collectibles': 'کلکسیونی‌ها',
+  'activities': 'فعالیت‌ها',
+  'radio': 'موسیقی تریلرها',
+};
+IconData kindIcon(String kind) => switch (kind) {
+  'vehicles' => Icons.directions_car_rounded,
+  'weapons' => Icons.gps_fixed_rounded,
+  'characters' => Icons.people_alt_outlined,
+  'missions' || 'side_missions' => Icons.flag_outlined,
+  'secrets' => Icons.visibility_outlined,
+  'collectibles' => Icons.diamond_outlined,
+  'activities' => Icons.sports_esports_outlined,
+  'radio' => Icons.music_note_rounded,
+  _ => Icons.place_outlined,
+};
+
+Future<void> perform(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  try {
+    await action();
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('عملیات انجام نشد؛ دوباره تلاش کنید.')),
+      );
+    }
+  }
+}
+
+Future<void> openSource(BuildContext context, String url) async {
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.scheme != 'https') return;
+  try {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw StateError('Unavailable');
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('بازکردن لینک ممکن نشد.')));
+    }
+  }
+}
+
+class GuideShell extends StatefulWidget {
+  const GuideShell({super.key, required this.catalog, required this.library});
+  final Catalog catalog;
+  final LibraryStore library;
+  @override
+  State<GuideShell> createState() => _GuideShellState();
+}
+
+class _GuideShellState extends State<GuideShell> {
+  int page = 0;
+  String kind = 'all';
+  bool favoritesOnly = false;
+  CatalogEntry? focus;
+  void browse(String value) => setState(() {
+    kind = value;
+    favoritesOnly = false;
+    page = 2;
+  });
+  void details(CatalogEntry entry) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => EntryDetails(
+      entry: entry,
+      catalog: widget.catalog,
+      library: widget.library,
+      onMap: entry.onAtlas
+          ? () {
+              Navigator.pop(context);
+              setState(() {
+                focus = entry;
+                page = 1;
+              });
+            }
+          : null,
+    ),
+  );
+  @override
+  Widget build(BuildContext context) {
+    final catalog = widget.catalog, library = widget.library;
+    final destinations = [
+      const NavigationDestination(
+        icon: Icon(Icons.home_outlined),
+        selectedIcon: Icon(Icons.home_rounded),
+        label: 'خانه',
+      ),
+      const NavigationDestination(
+        icon: Icon(Icons.map_outlined),
+        label: 'نقشه',
+      ),
+      const NavigationDestination(
+        icon: Icon(Icons.grid_view_rounded),
+        label: 'دانشنامه',
+      ),
+      const NavigationDestination(
+        icon: Icon(Icons.bookmark_border_rounded),
+        label: 'مجموعهٔ من',
+      ),
+      const NavigationDestination(
+        icon: Icon(Icons.tune_rounded),
+        label: 'تنظیمات',
+      ),
+    ];
+    final body = switch (page) {
+      0 => HomeView(
+        catalog: catalog,
+        library: library,
+        onBrowse: browse,
+        onMap: () => setState(() {
+          page = 1;
+        }),
+      ),
+      1 => AtlasView(entries: catalog.entries, focus: focus, onOpen: details),
+      2 => CatalogView(
+        key: ValueKey('$kind:$favoritesOnly'),
+        catalog: catalog,
+        library: library,
+        initialKind: kind,
+        favoritesOnly: favoritesOnly,
+        onOpen: details,
+      ),
+      3 => CollectionView(catalog: catalog, library: library, onOpen: details),
+      _ => SettingsView(catalog: catalog, library: library),
+    };
+    return Scaffold(
+      appBar: AppBar(
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'LEONIDA',
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                letterSpacing: 3,
+                fontSize: 20,
+              ),
+            ),
+            Text('راهنمای غیررسمی GTA VI', style: TextStyle(fontSize: 11)),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'جست‌وجو',
+            onPressed: () => browse('all'),
+            icon: const Icon(Icons.search_rounded),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (library.error != null)
+            MaterialBanner(
+              content: Text(library.error!),
+              actions: [
+                TextButton(
+                  onPressed: () => perform(context, library.load),
+                  child: const Text('بررسی دوباره'),
+                ),
+              ],
+            ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  if (constraints.maxWidth >= 900)
+                    NavigationRail(
+                      selectedIndex: page,
+                      onDestinationSelected: (i) => setState(() {
+                        page = i;
+                      }),
+                      labelType: NavigationRailLabelType.all,
+                      destinations: destinations
+                          .map(
+                            (d) => NavigationRailDestination(
+                              icon: d.icon,
+                              label: Text(d.label),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  Expanded(child: body),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: MediaQuery.sizeOf(context).width < 900
+          ? NavigationBar(
+              selectedIndex: page,
+              destinations: destinations,
+              onDestinationSelected: (i) => setState(() {
+                page = i;
+              }),
+            )
+          : null,
+    );
+  }
+}
+
+class HomeView extends StatelessWidget {
+  const HomeView({
+    super.key,
+    required this.catalog,
+    required this.library,
+    required this.onBrowse,
+    required this.onMap,
+  });
+  final Catalog catalog;
+  final LibraryStore library;
+  final ValueChanged<String> onBrowse;
+  final VoidCallback onMap;
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          gradient: const LinearGradient(
+            colors: [Color(0xff593665), Color(0xff262545), Color(0xff123f48)],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'به لئونیدا خوش آمدی',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'کشف کن، پیدا کن، علامت بزن.',
+              style: TextStyle(fontSize: 17, color: Color(0xfff0d6e8)),
+            ),
+            const SizedBox(height: 22),
+            FilledButton.icon(
+              onPressed: onMap,
+              icon: const Icon(Icons.explore_outlined),
+              label: const Text('کاوش در نقشه'),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 18),
+      const Text(
+        'اطلاعات منبع‌دار؛ میزان تأیید هر مورد در جزئیات آمده است. نقشه بازسازی جامعهٔ کاربران و تقریبی است.',
+        style: TextStyle(fontSize: 13),
+      ),
+      const SizedBox(height: 24),
+      LayoutBuilder(
+        builder: (context, c) => GridView.count(
+          crossAxisCount: c.maxWidth > 900
+              ? 4
+              : c.maxWidth > 550
+              ? 3
+              : 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          mainAxisExtent:
+              160 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
+          children: kinds.entries.where((e) => e.key != 'all').map((e) {
+            final count = catalog.entries
+                .where((r) => r.kind == e.key && !r.speculative)
+                .length;
+            return Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onBrowse(e.key),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Icon(
+                        kindIcon(e.key),
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      Text(
+                        e.value,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        count == 0
+                            ? 'در انتظار دادهٔ معتبر'
+                            : '$count رکورد غیرحدسی',
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+      const SizedBox(height: 20),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.offline_bolt_outlined),
+          title: const Text('اطلاعات همراهت می‌ماند'),
+          subtitle: const Text(
+            'داده‌ها و نقشه داخل بستهٔ اپ هستند. پیشرفت و یادداشت‌ها روی دستگاه ذخیره می‌شوند؛ از تنظیمات پشتیبان بگیر.',
+          ),
+        ),
+      ),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('پوشش داده‌ها'),
+          subtitle: Text(
+            '${catalog.entries.length} رکورد از ${catalog.sources.length} منبع؛ شامل داده‌های تکراری بین منابع و موارد تأییدنشده. راهنمای مراحل هنوز دادهٔ قابل انتشار ندارد.',
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class CatalogView extends StatefulWidget {
+  const CatalogView({
+    super.key,
+    required this.catalog,
+    required this.library,
+    required this.initialKind,
+    required this.onOpen,
+    this.favoritesOnly = false,
+  });
+  final Catalog catalog;
+  final LibraryStore library;
+  final String initialKind;
+  final bool favoritesOnly;
+  final ValueChanged<CatalogEntry> onOpen;
+  @override
+  State<CatalogView> createState() => _CatalogViewState();
+}
+
+class _CatalogViewState extends State<CatalogView> {
+  late String selected = widget.initialKind;
+  String query = '', source = 'all', category = 'all';
+  bool namedOnly = false;
+  @override
+  Widget build(BuildContext context) {
+    final categories =
+        widget.catalog.entries
+            .where((e) => selected == 'all' || e.kind == selected)
+            .map((e) => e.category)
+            .where((e) => e.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+    final entries = widget.catalog.entries
+        .where(
+          (e) =>
+              (selected == 'all' || e.kind == selected) &&
+              (source == 'all' || e.sourceId == source) &&
+              (category == 'all' || e.category == category) &&
+              (!namedOnly || e.name != null) &&
+              (widget.library.speculative || !e.speculative) &&
+              (!widget.favoritesOnly ||
+                  widget.library.favorites.contains(e.id)) &&
+              e.matches(query),
+        )
+        .toList();
+    entries.sort((a, b) {
+      final known = (b.name != null ? 1 : 0) - (a.name != null ? 1 : 0);
+      return known != 0 ? known : a.title.compareTo(b.title);
+    });
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+          child: TextField(
+            onChanged: (q) => setState(() {
+              query = q;
+            }),
+            decoration: const InputDecoration(
+              hintText: 'جست‌وجوی نام فارسی یا انگلیسی، منطقه…',
+              prefixIcon: Icon(Icons.search),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 58,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            children: kinds.entries
+                .map(
+                  (e) => Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text(e.value),
+                      selected: selected == e.key,
+                      onSelected: (_) => setState(() {
+                        selected = e.key;
+                        category = 'all';
+                      }),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Wrap(
+            spacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 140,
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: source,
+                  items: [
+                    const DropdownMenuItem(
+                      value: 'all',
+                      child: Text('همهٔ منابع'),
+                    ),
+                    ...widget.catalog.sources.map(
+                      (s) => DropdownMenuItem(
+                        value: s.id,
+                        child: Text(s.id, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ],
+                  onChanged: (s) => setState(() {
+                    source = s!;
+                  }),
+                ),
+              ),
+              SizedBox(
+                width: 160,
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: category,
+                  items: [
+                    const DropdownMenuItem(
+                      value: 'all',
+                      child: Text('همهٔ دسته‌ها'),
+                    ),
+                    ...categories.map(
+                      (s) => DropdownMenuItem(
+                        value: s,
+                        child: Text(s, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ],
+                  onChanged: (s) => setState(() {
+                    category = s!;
+                  }),
+                ),
+              ),
+              FilterChip(
+                label: const Text('فقط نام‌های مشخص'),
+                selected: namedOnly,
+                onSelected: (v) => setState(() {
+                  namedOnly = v;
+                }),
+              ),
+              Text(
+                '${entries.length} مورد',
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: entries.isEmpty
+              ? const EmptyView(
+                  text:
+                      'داده‌ای برای این انتخاب موجود نیست.\nبرای مراحل اصلی و فرعی هنوز راهنمای قابل انتشار وارد نشده است.',
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: entries.length,
+                  itemBuilder: (context, i) => EntryTile(
+                    entry: entries[i],
+                    library: widget.library,
+                    onTap: () => widget.onOpen(entries[i]),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class EntryTile extends StatelessWidget {
+  const EntryTile({
+    super.key,
+    required this.entry,
+    required this.library,
+    required this.onTap,
+  });
+  final CatalogEntry entry;
+  final LibraryStore library;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final hidden = entry.spoiler && !library.spoilers;
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        onTap: onTap,
+        leading: CircleAvatar(
+          child: Icon(hidden ? Icons.lock_outline : kindIcon(entry.kind)),
+        ),
+        title: Text(
+          hidden ? 'محتوای دارای اسپویل' : entry.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          '${entry.status} · ${entry.sourceId}${entry.position != null ? ' · موقعیت ${entry.position!.precision}' : ''}',
+          maxLines: 2,
+          style: const TextStyle(fontSize: 11),
+        ),
+        trailing: IconButton(
+          tooltip: 'علاقه‌مندی',
+          icon: Icon(
+            library.favorites.contains(entry.id)
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+          ),
+          onPressed: () =>
+              perform(context, () => library.toggle('favorites', entry.id)),
+        ),
+      ),
+    );
+  }
+}
+
+class EmptyView extends StatelessWidget {
+  const EmptyView({super.key, required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.travel_explore_rounded,
+            size: 52,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(height: 16),
+          Text(text, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
+}
+
+class EntryDetails extends StatefulWidget {
+  const EntryDetails({
+    super.key,
+    required this.entry,
+    required this.catalog,
+    required this.library,
+    this.onMap,
+  });
+  final CatalogEntry entry;
+  final Catalog catalog;
+  final LibraryStore library;
+  final VoidCallback? onMap;
+  @override
+  State<EntryDetails> createState() => _EntryDetailsState();
+}
+
+class _EntryDetailsState extends State<EntryDetails> {
+  late final note = TextEditingController(
+    text: widget.library.note(widget.entry.id),
+  );
+  bool revealed = false;
+  @override
+  void dispose() {
+    note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.library,
+    builder: (context, _) {
+      final e = widget.entry,
+          l = widget.library,
+          s = widget.catalog.sources.firstWhere((s) => s.id == e.sourceId);
+      return FractionallySizedBox(
+        heightFactor: 0.9,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(kinds[e.kind] ?? e.kind)),
+                  IconButton(
+                    tooltip: 'بستن',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              if (e.spoiler && !l.spoilers && !revealed) ...[
+                const EmptyView(
+                  text: 'این مورد ممکن است داستان یا محل رازها را آشکار کند.',
+                ),
+                FilledButton(
+                  onPressed: () => setState(() {
+                    revealed = true;
+                  }),
+                  child: const Text('نمایش همین مورد'),
+                ),
+              ] else ...[
+                Text(e.title, style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Chip(label: Text(e.status)),
+                    if (e.category.isNotEmpty) Chip(label: Text(e.category)),
+                    if (e.region.isNotEmpty) Chip(label: Text(e.region)),
+                  ],
+                ),
+                if (e.description.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: SelectableText(
+                      e.description,
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ),
+                if (e.speculative)
+                  const Text(
+                    'این اطلاعات حدسی است و حضور یا مشخصات آن در بازی تأیید نشده است.',
+                  ),
+                if (e.sourceVerified)
+                  const Text(
+                    'منبع این مورد را مستند به تریلر یا وب‌سایت رسمی دانسته است؛ این برچسب به‌معنای تأیید مستقل همهٔ جزئیات نیست.',
+                  ),
+                if (e.position case final p?)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      'دقت موقعیت: ${p.precision}\nدستگاه مختصات: ${p.frame}${!e.onAtlas ? '\nاین مختصات با نقشهٔ اطلس تطبیق داده نشده است.' : ''}',
+                    ),
+                  ),
+                if (widget.onMap != null)
+                  OutlinedButton.icon(
+                    onPressed: widget.onMap,
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('نمایش روی نقشهٔ تقریبی'),
+                  ),
+                ExpansionTile(
+                  title: const Text('جزئیات ثبت‌شده در منبع'),
+                  children: [
+                    SelectableText(
+                      const JsonEncoder.withIndent('  ').convert(e.details),
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    FilledButton.tonalIcon(
+                      onPressed: () =>
+                          perform(context, () => l.toggle('favorites', e.id)),
+                      icon: Icon(
+                        l.favorites.contains(e.id)
+                            ? Icons.bookmark
+                            : Icons.bookmark_border,
+                      ),
+                      label: const Text('علاقه‌مندی'),
+                    ),
+                    if (const [
+                      'locations',
+                      'secrets',
+                      'collectibles',
+                      'missions',
+                      'side_missions',
+                      'activities',
+                    ].contains(e.kind))
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            perform(context, () => l.toggle('completed', e.id)),
+                        icon: Icon(
+                          l.completed.contains(e.id)
+                              ? Icons.check_circle
+                              : Icons.circle_outlined,
+                        ),
+                        label: Text(
+                          l.completed.contains(e.id)
+                              ? 'انجام شده'
+                              : 'ثبت انجام / پیداشدن',
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: note,
+                  maxLines: 3,
+                  maxLength: 10000,
+                  decoration: const InputDecoration(labelText: 'یادداشت شخصی'),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => perform(context, () async {
+                      await l.saveNote(e.id, note.text);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('یادداشت ذخیره شد')),
+                        );
+                      }
+                    }),
+                    child: const Text('ذخیرهٔ یادداشت'),
+                  ),
+                ),
+                const Divider(),
+                Text(s.attribution, style: const TextStyle(fontSize: 12)),
+                Text(
+                  '${s.license} · revision ${s.revision.substring(0, 7)}',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 11),
+                ),
+                TextButton.icon(
+                  onPressed: () => openSource(context, e.sourceUrl),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('بازکردن منبع'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class CollectionView extends StatelessWidget {
+  const CollectionView({
+    super.key,
+    required this.catalog,
+    required this.library,
+    required this.onOpen,
+  });
+  final Catalog catalog;
+  final LibraryStore library;
+  final ValueChanged<CatalogEntry> onOpen;
+  @override
+  Widget build(BuildContext context) {
+    final saved = catalog.entries
+        .where(
+          (e) =>
+              library.favorites.contains(e.id) ||
+              library.completed.contains(e.id) ||
+              library.note(e.id).isNotEmpty,
+        )
+        .toList();
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Wrap(
+            spacing: 16,
+            children: [
+              Text('${library.favorites.length} علاقه‌مندی'),
+              Text('${library.completed.length} انجام‌شده'),
+              const Text('پیشرفت شخصی؛ درصد تکمیل کل بازی نیست'),
+            ],
+          ),
+        ),
+        Expanded(
+          child: saved.isEmpty
+              ? const EmptyView(
+                  text:
+                      'هنوز چیزی ذخیره نکرده‌ای.\nاز نقشه یا دانشنامه شروع کن.',
+                )
+              : ListView.builder(
+                  itemCount: saved.length,
+                  itemBuilder: (context, i) => EntryTile(
+                    entry: saved[i],
+                    library: library,
+                    onTap: () => onOpen(saved[i]),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class SettingsView extends StatelessWidget {
+  const SettingsView({super.key, required this.catalog, required this.library});
+  final Catalog catalog;
+  final LibraryStore library;
+  Future<void> backup(BuildContext context, bool restore) => showDialog<void>(
+    context: context,
+    builder: (_) => BackupDialog(library: library, restore: restore),
+  );
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(20),
+    children: [
+      SwitchListTile(
+        title: const Text('تم تیره'),
+        value: library.dark,
+        onChanged: (v) => perform(context, () => library.setting('dark', v)),
+      ),
+      SwitchListTile(
+        title: const Text('نمایش اسپویل'),
+        subtitle: const Text('نام و جزئیات رازها و کلکسیونی‌ها'),
+        value: library.spoilers,
+        onChanged: (v) =>
+            perform(context, () => library.setting('spoilers', v)),
+      ),
+      SwitchListTile(
+        title: const Text('نمایش داده‌های حدسی در دانشنامه'),
+        subtitle: const Text(
+          'از جمله نام خودروها و سلاح‌های تأییدنشدهٔ Leonida API',
+        ),
+        value: library.speculative,
+        onChanged: (v) =>
+            perform(context, () => library.setting('speculative', v)),
+      ),
+      const Divider(),
+      ListTile(
+        leading: const Icon(Icons.copy_all_outlined),
+        title: const Text('گرفتن پشتیبان'),
+        onTap: () => backup(context, false),
+      ),
+      ListTile(
+        leading: const Icon(Icons.restore),
+        title: const Text('بازیابی پشتیبان'),
+        subtitle: const Text('جایگزینی مجموعهٔ فعلی با JSON معتبر'),
+        onTap: () => backup(context, true),
+      ),
+      const Divider(),
+      const Text(
+        'منابع و مجوزها',
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      ),
+      ...catalog.sources.map(
+        (s) => Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.attribution),
+                Text(s.license),
+                SelectableText(
+                  s.revision,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 11),
+                ),
+                TextButton(
+                  onPressed: () => openSource(context, s.url),
+                  child: const Text('مشاهدهٔ مخزن منبع'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      const Text(
+        'داده‌های نقشه: GTADB / Map GTA و مشارکت‌کنندگان؛ نقشهٔ Yanis v16 از طریق GTADB، CC BY 4.0. تصویر برای اپ کوچک شده است. مختصات تقریبی‌اند و نقشه رسمی Rockstar نیست.',
+      ),
+      TextButton(
+        onPressed: () =>
+            openSource(context, 'https://creativecommons.org/licenses/by/4.0/'),
+        child: const Text('متن مجوز CC BY 4.0'),
+      ),
+      const Text(
+        'این اپ یک پروژهٔ غیررسمی طرفداران است و وابستگی یا تأیید Rockstar Games و Take-Two Interactive ندارد. علائم تجاری متعلق به صاحبانشان است. راهنمای متنی و تصاویر اختصاصی سایت‌های مرجع کپی نشده‌اند.',
+      ),
+      const SizedBox(height: 16),
+      const Text(
+        'ساخته‌شده برای Sahand Rezvan · نسخهٔ توسعه 0.1.0',
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: 20),
+      const Text(
+        'مجوزهای نرم‌افزار',
+        style: TextStyle(fontWeight: FontWeight.bold),
+      ),
+      TextButton(
+        onPressed: () =>
+            showLicensePage(context: context, applicationName: 'Leonida Guide'),
+        child: const Text('نمایش مجوزها'),
+      ),
+    ],
+  );
+}
+
+class BackupDialog extends StatefulWidget {
+  const BackupDialog({super.key, required this.library, required this.restore});
+  final LibraryStore library;
+  final bool restore;
+  @override
+  State<BackupDialog> createState() => _BackupDialogState();
+}
+
+class _BackupDialogState extends State<BackupDialog> {
+  late final controller = TextEditingController(
+    text: widget.restore ? '' : widget.library.export(),
+  );
+  bool busy = false;
+  String? error;
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      if (widget.restore) {
+        await widget.library.restore(controller.text);
+        if (mounted) Navigator.pop(context);
+      } else {
+        await Clipboard.setData(ClipboardData(text: controller.text));
+        if (mounted) {
+          setState(() {
+            error = 'پشتیبان کپی شد؛ آن را در یک فایل متنی نگه دار.';
+          });
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          error =
+              'پشتیبان نامعتبر است یا ذخیره انجام نشد؛ داده‌های فعلی حفظ شدند.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(
+      widget.restore ? 'بازیابی پشتیبان' : 'پشتیبان پیشرفت و یادداشت‌ها',
+    ),
+    content: SizedBox(
+      width: 560,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.restore)
+            const Text(
+              'بازیابی، مجموعه و تنظیمات فعلی را با محتوای این پشتیبان جایگزین می‌کند.',
+            ),
+          TextField(
+            controller: controller,
+            readOnly: !widget.restore,
+            minLines: 4,
+            maxLines: 8,
+            textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(hintText: 'JSON'),
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(error!),
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: busy ? null : () => Navigator.pop(context),
+        child: const Text('بستن'),
+      ),
+      TextButton(
+        onPressed: busy ? null : submit,
+        child: Text(widget.restore ? 'بازیابی' : 'کپی پشتیبان'),
+      ),
+    ],
+  );
+}

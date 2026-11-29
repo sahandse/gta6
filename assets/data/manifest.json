@@ -1,0 +1,28 @@
+{
+  "records": 3599,
+  "atlasMapSha256": "3fee00a1d7c90e9feda71da1aa3d581e5b44d5b40bd987f9581910e62fea4c5d",
+  "catalogSha256": "53ee015c3e141d001e71ce9df6f0f7a35601306a0f64946f8aa7cd32b97dd5a6",
+  "sources": [
+    {
+      "id": "atlas",
+      "url": "https://github.com/lmdatech/gta6-leonida-atlas",
+      "revision": "16491cd76f5bb4afd6653f7dbd35de5625f09c08",
+      "license": "CC BY 4.0",
+      "attribution": "GTADB / Map GTA contributors; Yanis v16 cartography; Leonida Atlas data presentation"
+    },
+    {
+      "id": "players",
+      "url": "https://github.com/MussadiqKhan10/gta6-map-data",
+      "revision": "de84e75492b4df0b8ec6ca04e1692c08b6bbcace",
+      "license": "CC BY 4.0",
+      "attribution": "Leonida Players (https://leonidaplayers.com)"
+    },
+    {
+      "id": "api",
+      "url": "https://github.com/jubyuhanna-create/gta-vi",
+      "revision": "72a2b5eee9dd38cae492363d1128b391a8a0dc4e",
+      "license": "MIT",
+      "attribution": "Copyright (c) 2026 Leonida API contributors"
+    }
+  ]
+}
