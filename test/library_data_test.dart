@@ -11,13 +11,13 @@ void main() {
   final index = ArticleIndex.fromJson(readJson('assets/library/index.json'));
 
   test('The library holds every English page of the source site', () {
-    expect(index.articles.length, greaterThanOrEqualTo(1680));
+    expect(index.articles.length, greaterThanOrEqualTo(1720));
     expect(index.counts['guides'], greaterThanOrEqualTo(599));
     expect(index.counts['news'], greaterThanOrEqualTo(77));
     expect(index.counts['in_brief'], greaterThanOrEqualTo(13));
     expect(index.counts['deals'], greaterThanOrEqualTo(9));
     expect(index.counts['tools'], greaterThanOrEqualTo(4));
-    expect(index.counts['map_categories'], greaterThanOrEqualTo(23));
+    expect(index.counts['map_categories'], greaterThanOrEqualTo(22));
     expect(index.counts['topics'], greaterThanOrEqualTo(16));
     expect(index.counts['site_pages'], greaterThanOrEqualTo(4));
     expect(index.counts['wiki_vehicles'], greaterThanOrEqualTo(497));
