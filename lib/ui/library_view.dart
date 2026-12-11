@@ -113,7 +113,7 @@ class _LibraryViewState extends State<LibraryView> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   itemCount:
                       visible.length + (rows.length > visible.length ? 1 : 0),
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     if (i == visible.length) {
                       return Center(

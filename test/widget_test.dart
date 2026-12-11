@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:leonida_guide/main.dart';
+import 'package:leonida_guide/data/article_store.dart';
 import 'package:leonida_guide/data/library_store.dart';
 import 'package:leonida_guide/models/catalog.dart';
 
@@ -31,7 +32,11 @@ void main() {
               )
               as Map<String, dynamic>;
       final catalog = Catalog.combine([base, town, game]);
-      await tester.pumpWidget(GuideApp(catalog: catalog, library: store));
+      final articles = ArticleStore();
+      await articles.load();
+      await tester.pumpWidget(
+        GuideApp(catalog: catalog, library: store, articles: articles),
+      );
       await tester.pumpAndSettle();
       expect(find.text('به لئونیدا خوش آمدی'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -57,6 +62,11 @@ void main() {
           .where((e) => e.onGameMap && e.visibleInGuide && !e.spoiler)
           .length;
       expect(find.text('$count نشان'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('کتابخانه'));
+      await tester.pumpAndSettle();
+      expect(articles.error, isNull);
+      expect(find.textContaining('راهنماها'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }
