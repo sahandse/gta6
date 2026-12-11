@@ -10,10 +10,13 @@ const SECTIONS = [
   'guides',
   'news',
   'in_brief',
+  'deals',
+  'tools',
   'wiki_vehicles',
   'wiki_weapons',
   'wiki_animals',
   'wiki_pages',
+  'site_pages',
 ];
 const NOISE = /(?:grid-cols|col-span|lg:|sm:|max-sm:|div:last-child|&amp;|\[\w)/;
 
@@ -70,7 +73,7 @@ function cleanBody(body) {
 // The corpus file holds every article in both languages, one block per page.
 function parseArticles(corpus) {
   const articles = [];
-  const bodies = { guides: {}, news: {}, in_brief: {} };
+  const bodies = { guides: {}, news: {}, in_brief: {}, deals: {} };
   for (const block of corpus.split(/\n---\n/)) {
     if (!/^Langue\s*:\s*en\s*$/m.test(block)) continue;
     const title = (block.match(/^# (.+)$/m) || [])[1];
@@ -156,6 +159,111 @@ function parseWiki(html) {
   };
 }
 
+function sliceMain(html) {
+  const start = html.search(/<main[\s>]/);
+  const end = html.indexOf('</main>');
+  return start >= 0 && end > start ? html.slice(start, end) : html;
+}
+
+function metaContent(html, key) {
+  const tag = (
+    html.match(new RegExp(`<meta[^>]*(?:property|name)="${key}"[^>]*>`, 'i')) ||
+    []
+  )[0];
+  if (!tag) return '';
+  const content = tag.match(/content="([^"]*)"/i);
+  return content ? decode(content[1]).trim() : '';
+}
+
+function tidy(s) {
+  return (s || '').replace(/\s+/g, ' ').trim();
+}
+
+function pageTitle(main) {
+  return tidy(plain((main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || ''));
+}
+
+const BOILERPLATE =
+  /^(Install|Scan to install|The map in your pocket|The map on your phone|Hide found spots|Previous|Next|Reload the page|The whole map)$/i;
+
+function htmlBody(main) {
+  const clean = main.replace(/<nav[\s\S]*?<\/nav>/gi, ' ');
+  const prose = clean.search(/prose-gta/);
+  const h1End = clean.indexOf('</h1>');
+  let region = prose > 0 ? clean.slice(prose) : h1End > 0 ? clean.slice(h1End + 5) : clean;
+  const stop = region.search(/The GTA 6 Life app|Related guides|Read next/i);
+  if (stop > 0) region = region.slice(0, stop);
+  const lines = [];
+  for (const m of region.matchAll(/<(h2|h3|p|li)[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const text = tidy(plain(m[2]));
+    if (!text || BOILERPLATE.test(text)) continue;
+    if (m[1] === 'h2') lines.push(`## ${text}`);
+    else if (m[1] === 'h3') lines.push(`### ${text}`);
+    else if (m[1] === 'li') lines.push(`- ${text}`);
+    else lines.push(text);
+  }
+  return cleanBody(lines.join('\n\n').replace(/\n\n- /g, '\n- '));
+}
+
+function parseArticlePage(html) {
+  const main = sliceMain(html);
+  const crumb = tidy(plain((main.match(/<nav[^>]*>([\s\S]*?)<\/nav>/) || [])[1] || ''));
+  const breadcrumb = crumb.split('/').map((s) => s.trim()).filter(Boolean).pop() || '';
+  const published = (html.match(/<time[^>]+datetime="([^"]+)"/) || [])[1] || '';
+  const summary = metaContent(html, 'og:description') || metaContent(html, 'description');
+  return {
+    title: pageTitle(main),
+    image: metaContent(html, 'og:image'),
+    category: breadcrumb.slice(0, 120),
+    published: published.slice(0, 10),
+    summary: summary.slice(0, 400),
+    body: htmlBody(main),
+  };
+}
+
+function parseBriefPage(html) {
+  const main = sliceMain(html);
+  const lines = [];
+  for (const m of main.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) {
+    const item = m[1];
+    if (!/<time/i.test(item)) continue;
+    const time = tidy(plain((item.match(/<time[^>]*>([\s\S]*?)<\/time>/) || [])[1] || ''));
+    const source = tidy(plain((item.match(/<a[^>]*>([\s\S]*?)<\/a>/) || [])[1] || ''));
+    const text = tidy(plain((item.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || ''));
+    if (!text) continue;
+    lines.push(`- ${[time, source].filter(Boolean).join(' · ')} — ${text}`);
+  }
+  const h1End = main.indexOf('</h1>');
+  const afterTitle = h1End > 0 ? main.slice(h1End + 5) : main;
+  const intro = tidy(plain((afterTitle.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || ''));
+  const published = (html.match(/<time[^>]+datetime="([^"]+)"/) || [])[1] || '';
+  return {
+    title: pageTitle(main),
+    image: metaContent(html, 'og:image'),
+    category: 'In brief',
+    published: published.slice(0, 10),
+    summary: intro.slice(0, 400),
+    body: cleanBody([intro, ...lines].join('\n')),
+  };
+}
+
+async function fetchPages(urls, parse) {
+  const queue = [...urls];
+  const out = [];
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      while (queue.length) {
+        const url = queue.shift();
+        const html = await get(url);
+        if (!html) continue;
+        const page = parse(html);
+        if (page.title && page.body) out.push({ url, page });
+      }
+    })
+  );
+  return out;
+}
+
 async function main() {
   console.log('reading the corpus…');
   const corpus = await get(`${BASE}/llms-full.txt`);
@@ -204,6 +312,60 @@ async function main() {
       })
     );
   }
+
+  const allEn = [
+    ...sitemap.matchAll(/<loc>(https:\/\/gta6-life\.com\/en[^<]*)<\/loc>/g),
+  ].map((m) => `${m[1].replace(/\/$/, '')}/`);
+  const extraGroups = [
+    ['deals', allEn.filter((u) => /\/en\/deals\/[^/]+\/$/.test(u)), parseArticlePage],
+    ['in_brief', allEn.filter((u) => /\/en\/in-brief\/[^/]+\/$/.test(u)), parseBriefPage],
+    ['tools', allEn.filter((u) => /\/en\/tools\/(?:[^/]+\/)?$/.test(u)), parseArticlePage],
+    [
+      'site_pages',
+      ['about', 'contact', 'editorial-standards', 'privacy'].map((s) => `${BASE}/en/${s}/`),
+      parseArticlePage,
+    ],
+  ];
+
+  for (const [section, urls, parse] of extraGroups) {
+    bodies[section] = bodies[section] || {};
+    const pages = await fetchPages(urls, parse);
+    let added = 0;
+    for (const { url, page } of pages) {
+      const id = `${section}:${url.replace(/\/$/, '').split('/').pop()}`;
+      if (articles.some((a) => a.id === id)) continue;
+      bodies[section][id] = { body: page.body, sources: [] };
+      articles.push({
+        id,
+        title: page.title,
+        section,
+        published: page.published,
+        summary: page.summary,
+        category: page.category,
+        url,
+        image: page.image,
+        words: page.body.split(/\s+/).length,
+        specs: [],
+      });
+      added++;
+    }
+    console.log(section, 'pages', pages.length, 'added', added);
+  }
+
+  const coverless = articles.filter((a) => !a.image);
+  console.log('fetching cover images', coverless.length);
+  const coverQueue = [...coverless];
+  await Promise.all(
+    Array.from({ length: 16 }, async () => {
+      while (coverQueue.length) {
+        const article = coverQueue.shift();
+        const html = await get(article.url);
+        if (!html) continue;
+        const image = metaContent(html, 'og:image');
+        if (image) article.image = image;
+      }
+    })
+  );
 
   fs.mkdirSync(DEST, { recursive: true });
   const counts = {};

@@ -25,6 +25,7 @@ for article in articles:
     assert body['body'].strip(), article['id']
     assert article['url'].startswith('https://gta6-life.com/en/')
     assert article['title'].strip()
+    assert article['image'].startswith('https://'), article['id']
     for source in body['sources']:
         assert source['url'].startswith('http')
 

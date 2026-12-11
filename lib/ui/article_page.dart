@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/article_store.dart';
 import '../models/article.dart';
+import 'article_cover.dart';
 import 'library_view.dart';
 import 'shell.dart';
 
@@ -52,6 +53,13 @@ class _ArticlePageState extends State<ArticlePage> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
+              if (article.image.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: ArticleCover(url: article.image),
+                ),
+                const SizedBox(height: 14),
+              ],
               Text(
                 article.title,
                 textDirection: TextDirection.ltr,

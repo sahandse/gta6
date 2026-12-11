@@ -1,16 +1,22 @@
 # GTA6 LIFE — articles and wiki pages
 
 The app ships an offline copy of the English articles and wiki pages of
-[GTA6 LIFE](https://gta6-life.com/en/): the guides, the news items and the wiki
-entries for vehicles, weapons and animals.
+[GTA6 LIFE](https://gta6-life.com/en/): the guides, the news items, the weekly
+briefs, the buying guides, the tool pages and the wiki entries for vehicles,
+weapons and animals.
 
 - Source: https://gta6-life.com/en/
 - Corpus file: https://gta6-life.com/llms-full.txt
 - Copied on: 2026-12-11
-- Pages copied: 1,654 (599 guides, 77 news items, 978 wiki pages)
+- Pages copied: 1,684 (599 guides, 77 news items, 13 weekly briefs, 9 buying
+  guides, 4 tool pages, 4 site pages, 978 wiki pages)
 
 Each page keeps its title, its date, its full text, its source list and a link
 to the page on gta6-life.com. The app shows that link on every article.
+
+The app also stores the cover image address of each page and loads the image
+from gta6-life.com when the device is online. The images are not copied into
+the app. The site sends `Access-Control-Allow-Origin: *`.
 
 ## Reuse
 

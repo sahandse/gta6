@@ -4,16 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/article_store.dart';
 import '../models/article.dart';
+import 'article_cover.dart';
 import 'article_page.dart';
 
 const articleSections = <String, String>{
   'guides': 'راهنماها',
   'news': 'خبرها',
   'in_brief': 'خبر کوتاه',
+  'deals': 'پیشنهاد خرید',
   'wiki_vehicles': 'ویکی · خودروها',
   'wiki_weapons': 'ویکی · سلاح‌ها',
   'wiki_animals': 'ویکی · حیوان‌ها',
   'wiki_pages': 'ویکی · برگه‌ها',
+  'tools': 'ابزارها',
+  'site_pages': 'برگه‌های سایت',
 };
 
 String articleSectionLabel(String section) =>
@@ -147,11 +151,10 @@ class _LibraryViewState extends State<LibraryView> {
                       ? const CircularProgressIndicator()
                       : const Text('نتیجه‌ای پیدا نشد.'),
                 )
-              : ListView.separated(
+              : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   itemCount:
                       visible.length + (rows.length > visible.length ? 1 : 0),
-                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     if (i == visible.length) {
                       return Center(
@@ -164,31 +167,87 @@ class _LibraryViewState extends State<LibraryView> {
                       );
                     }
                     final article = visible[i];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        article.title,
-                        textDirection: TextDirection.ltr,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        [
-                          if (searching) articleSectionLabel(article.section),
-                          if (article.published.isNotEmpty) article.published,
-                          if (article.category.isNotEmpty) article.category,
-                          '${article.words} واژه',
-                        ].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: const Icon(Icons.chevron_left_rounded),
+                    return ArticleCard(
+                      article: article,
+                      showSection: searching,
                       onTap: () => openArticle(context, widget.store, article),
                     );
                   },
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// One article in the library list: cover, title, excerpt and its details.
+class ArticleCard extends StatelessWidget {
+  const ArticleCard({
+    super.key,
+    required this.article,
+    required this.onTap,
+    this.showSection = false,
+  });
+
+  final Article article;
+  final VoidCallback onTap;
+  final bool showSection;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final meta = [
+      if (showSection) articleSectionLabel(article.section),
+      if (article.published.isNotEmpty) article.published,
+      if (article.category.isNotEmpty) article.category,
+      '${article.words} واژه',
+    ].join(' · ');
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArticleCover(url: article.image),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    article.title,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (article.summary.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      article.summary,
+                      textDirection: TextDirection.ltr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
