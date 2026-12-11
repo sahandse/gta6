@@ -61,8 +61,9 @@ class _AtlasViewState extends State<AtlasView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (iconStream == null) {
-      iconStream = const AssetImage('assets/map/game-icons.webp')
-          .resolve(createLocalImageConfiguration(context));
+      iconStream = const AssetImage(
+        'assets/map/game-icons.webp',
+      ).resolve(createLocalImageConfiguration(context));
       iconStream!.addListener(iconListener);
     }
   }
