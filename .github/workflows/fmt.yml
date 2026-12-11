@@ -1,5 +1,7 @@
 name: fmt
-on: push
+on:
+  push:
+  workflow_dispatch:
 jobs:
   fmt:
     runs-on: ubuntu-latest
