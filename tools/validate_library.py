@@ -33,5 +33,5 @@ for section, rows in bodies.items():
         assert any(a['id'] == key for a in articles if a['section'] == section)
 
 assert counts == index['counts'], (counts, index['counts'])
-assert all(counts.get(k, 0) > 0 for k in ['guides', 'news', 'wiki_vehicles', 'wiki_weapons', 'wiki_animals'])
+assert all(counts.get(k, 0) > 0 for k in ['guides', 'news', 'wiki_vehicles', 'wiki_weapons', 'wiki_animals', 'wiki_pages'])
 print(f'Validated {len(articles)} articles in {len(counts)} sections: {counts}.')

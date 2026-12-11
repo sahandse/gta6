@@ -11,6 +11,7 @@ const articleSections = <String, String>{
   'wiki_vehicles': 'ویکی · خودروها',
   'wiki_weapons': 'ویکی · سلاح‌ها',
   'wiki_animals': 'ویکی · حیوان‌ها',
+  'wiki_pages': 'ویکی · برگه‌ها',
 };
 
 String articleSectionLabel(String section) =>

@@ -6,7 +6,15 @@ const path = require('path');
 
 const BASE = 'https://gta6-life.com';
 const DEST = process.env.LIBRARY_OUT || path.join(__dirname, '..', 'assets', 'library');
-const SECTIONS = ['guides', 'news', 'in_brief', 'wiki_vehicles', 'wiki_weapons', 'wiki_animals'];
+const SECTIONS = [
+  'guides',
+  'news',
+  'in_brief',
+  'wiki_vehicles',
+  'wiki_weapons',
+  'wiki_animals',
+  'wiki_pages',
+];
 const NOISE = /(?:grid-cols|col-span|lg:|sm:|max-sm:|div:last-child|&amp;|\[\w)/;
 
 async function get(url, tries = 3) {
@@ -157,9 +165,12 @@ async function main() {
   const { articles, bodies } = parseArticles(corpus);
   console.log('articles', articles.length);
 
-  const groups = { vehicles: [], weapons: [], animals: [] };
-  for (const m of sitemap.matchAll(/<loc>(https:\/\/gta6-life\.com\/en\/database\/(vehicles|weapons|animals)\/[^<]+)<\/loc>/g)) {
-    groups[m[2]].push(m[1]);
+  const groups = { vehicles: [], weapons: [], animals: [], pages: [] };
+  for (const m of sitemap.matchAll(/<loc>(https:\/\/gta6-life\.com\/en\/database\/[^<]+)<\/loc>/g)) {
+    const url = m[1];
+    const parts = url.replace(`${BASE}/en/database/`, '').split('/').filter(Boolean);
+    if (parts.length === 2 && groups[parts[0]]) groups[parts[0]].push(url);
+    else if (parts.length === 1) groups.pages.push(url);
   }
 
   for (const [group, urls] of Object.entries(groups)) {

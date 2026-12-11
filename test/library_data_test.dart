@@ -11,12 +11,13 @@ void main() {
   final index = ArticleIndex.fromJson(readJson('assets/library/index.json'));
 
   test('The library holds every English page of the source site', () {
-    expect(index.articles.length, greaterThanOrEqualTo(1600));
+    expect(index.articles.length, greaterThanOrEqualTo(1650));
     expect(index.counts['guides'], greaterThanOrEqualTo(599));
     expect(index.counts['news'], greaterThanOrEqualTo(77));
     expect(index.counts['wiki_vehicles'], greaterThanOrEqualTo(497));
     expect(index.counts['wiki_weapons'], greaterThanOrEqualTo(172));
     expect(index.counts['wiki_animals'], greaterThanOrEqualTo(255));
+    expect(index.counts['wiki_pages'], greaterThanOrEqualTo(54));
   });
 
   test('Every article has a title, a source link and its full text', () {

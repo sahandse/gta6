@@ -7,7 +7,7 @@ entries for vehicles, weapons and animals.
 - Source: https://gta6-life.com/en/
 - Corpus file: https://gta6-life.com/llms-full.txt
 - Copied on: 2026-12-11
-- Pages copied: 1,600 (599 guides, 77 news items, 924 wiki pages)
+- Pages copied: 1,654 (599 guides, 77 news items, 978 wiki pages)
 
 Each page keeps its title, its date, its full text, its source list and a link
 to the page on gta6-life.com. The app shows that link on every article.
