@@ -681,8 +681,9 @@ Color mapCategoryColor(String category) {
   ])) {
     return const Color(0xffffb2c6);
   }
-  if (has(['gang', 'robbery', 'illegal', 'lab']))
+  if (has(['gang', 'robbery', 'illegal', 'lab'])) {
     return const Color(0xffd97a9f);
+  }
   if (has([
     'landmark',
     'building',
