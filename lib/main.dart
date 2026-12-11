@@ -1,8 +1,10 @@
 import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'data/library_store.dart';
 import 'models/catalog.dart';
 import 'ui/shell.dart';
@@ -38,25 +40,21 @@ class Bootstrap extends StatefulWidget {
 class _BootstrapState extends State<Bootstrap> {
   late Future<(Catalog, LibraryStore)> data = load();
   Future<(Catalog, LibraryStore)> load() async {
-    final base =
-        jsonDecode(await rootBundle.loadString('assets/data/guide_core.json'))
-            as Map<String, dynamic>;
-    final town =
-        jsonDecode(await rootBundle.loadString('assets/data/town_catalog.json'))
-            as Map<String, dynamic>;
-    final game =
-        jsonDecode(
-              await rootBundle.loadString('assets/data/game_map_catalog.json'),
-            )
-            as Map<String, dynamic>;
-    final cheats =
-        jsonDecode(
-              await rootBundle.loadString('assets/data/cheats_catalog.json'),
-            )
-            as Map<String, dynamic>;
-    final official =
-        jsonDecode(await rootBundle.loadString('assets/official/manifest.json'))
-            as Map<String, dynamic>;
+    final base = jsonDecode(
+      await rootBundle.loadString('assets/data/guide_core.json'),
+    ) as Map<String, dynamic>;
+    final town = jsonDecode(
+      await rootBundle.loadString('assets/data/town_catalog.json'),
+    ) as Map<String, dynamic>;
+    final game = jsonDecode(
+      await rootBundle.loadString('assets/data/game_map_catalog.json'),
+    ) as Map<String, dynamic>;
+    final cheats = jsonDecode(
+      await rootBundle.loadString('assets/data/cheats_catalog.json'),
+    ) as Map<String, dynamic>;
+    final official = jsonDecode(
+      await rootBundle.loadString('assets/official/manifest.json'),
+    ) as Map<String, dynamic>;
     final images = <String, dynamic>{
       for (final id in [
         'vice-city',
@@ -80,10 +78,12 @@ class _BootstrapState extends State<Bootstrap> {
       for (final id in ['jason-duval', 'lucia-caminos'])
         'api:characters:$id': official['jason-lucia'],
     };
-    final catalog = Catalog.combine(
-      [base, town, game, cheats],
-      imageOverrides: images,
-    );
+    final catalog = Catalog.combine([
+      base,
+      town,
+      game,
+      cheats,
+    ], imageOverrides: images);
     final library = LibraryStore(await SharedPreferences.getInstance());
     await library.load();
     return (catalog, library);

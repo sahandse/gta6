@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+
 import '../models/catalog.dart';
 
 class EntryVisualSpec {
@@ -167,9 +169,8 @@ class _SourceImageRegionState extends State<SourceImageRegion> {
     old?.dispose();
   });
   void resolve() {
-    final next = AssetImage(
-      widget.path,
-    ).resolve(createLocalImageConfiguration(context));
+    final next = AssetImage(widget.path)
+        .resolve(createLocalImageConfiguration(context));
     if (next.key == stream?.key) return;
     stream?.removeListener(listener);
     stream = next;
