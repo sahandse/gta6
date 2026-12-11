@@ -40,3 +40,16 @@ for image in official.values():
  assert (root/image['path']).is_file()
  assert image['sourceUrl'].startswith('https://www.rockstargames.com/')
  assert image['credit']=='© Rockstar Games / Take-Two Interactive'
+
+cheats=json.loads((root/'assets/data/cheats_catalog.json').read_text())
+assert cheats['schemaVersion']==1 and cheats['sources'][0]['id']=='gta6life'
+assert len(cheats['records'])==61
+assert len({r['id'] for r in cheats['records']})==61
+for record in cheats['records']:
+    assert record['kind']=='cheats' and record['sourceId']=='gta6life'
+    assert record['verification']=='published' and record['sourceUrl'].startswith('https://gta6-life.com/')
+    arrows=record['details']['input'].split()
+    assert len(arrows)==len(record['details']['inputWords'].split(','))
+    assert all(arrow in {'\u2191','\u2193','\u2190','\u2192'} for arrow in arrows)
+    assert record['details']['challenge'] and record['details']['datasetUpdated']
+print(f"Validated {len(cheats['records'])} GTA6 LIFE cheat records.")

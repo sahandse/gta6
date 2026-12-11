@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/library_store.dart';
 import '../models/catalog.dart';
 import 'atlas_view.dart';
+import 'cheat_panel.dart';
 import 'entry_artwork.dart';
 
 const kinds = <String, String>{
@@ -20,6 +21,7 @@ const kinds = <String, String>{
   'collectibles': 'کلکسیونی‌ها',
   'activities': 'فعالیت‌ها',
   'radio': 'موسیقی تریلرها',
+  'cheats': 'کدهای تقلب',
 };
 IconData kindIcon(String kind) => switch (kind) {
   'vehicles' => Icons.directions_car_rounded,
@@ -30,6 +32,7 @@ IconData kindIcon(String kind) => switch (kind) {
   'collectibles' => Icons.diamond_outlined,
   'activities' => Icons.sports_esports_outlined,
   'radio' => Icons.music_note_rounded,
+  'cheats' => Icons.key_rounded,
   _ => Icons.place_outlined,
 };
 
@@ -831,6 +834,7 @@ class _EntryDetailsState extends State<EntryDetails> {
                   ),
                 ],
                 if (e.sourceId == 'town') EntryFacts(entry: e),
+                if (e.kind == 'cheats') CheatPanel(entry: e),
                 if (e.sourceId == 'town' &&
                     ['vehicles', 'weapons'].contains(e.kind))
                   OutlinedButton.icon(

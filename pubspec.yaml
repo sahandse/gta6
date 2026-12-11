@@ -1,7 +1,7 @@
 name: leonida_guide
 description: An unofficial Persian GTA VI companion with attributed offline data.
 publish_to: none
-version: 0.3.0+4
+version: 0.4.0+5
 environment:
   sdk: '>=3.10.0 <4.0.0'
 dependencies:
@@ -20,6 +20,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/guide_core.json
+    - assets/data/cheats_catalog.json
     - assets/data/town_catalog.json
     - assets/data/town_manifest.json
     - assets/data/game_map_catalog.json

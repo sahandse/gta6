@@ -19,6 +19,7 @@ Future<void> main() async {
       'Game media rights and credits': 'licenses/GAME_MEDIA_RIGHTS.md',
       'Open GTA 6 Map': 'licenses/OPEN_GTA_MAP_CC_BY.txt',
       'Map icon glyphs': 'licenses/OPEN_GTA_MAP_ICONS_ISC.txt',
+      'GTA6 LIFE cheat list': 'licenses/GTA6_LIFE_CHEATS.md',
     }.entries) {
       yield LicenseEntryWithLineBreaks([
         entry.key,
@@ -48,6 +49,11 @@ class _BootstrapState extends State<Bootstrap> {
               await rootBundle.loadString('assets/data/game_map_catalog.json'),
             )
             as Map<String, dynamic>;
+    final cheats =
+        jsonDecode(
+              await rootBundle.loadString('assets/data/cheats_catalog.json'),
+            )
+            as Map<String, dynamic>;
     final official =
         jsonDecode(await rootBundle.loadString('assets/official/manifest.json'))
             as Map<String, dynamic>;
@@ -74,7 +80,10 @@ class _BootstrapState extends State<Bootstrap> {
       for (final id in ['jason-duval', 'lucia-caminos'])
         'api:characters:$id': official['jason-lucia'],
     };
-    final catalog = Catalog.combine([base, town, game], imageOverrides: images);
+    final catalog = Catalog.combine(
+      [base, town, game, cheats],
+      imageOverrides: images,
+    );
     final library = LibraryStore(await SharedPreferences.getInstance());
     await library.load();
     return (catalog, library);
