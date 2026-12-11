@@ -12,6 +12,8 @@ const articleSections = <String, String>{
   'news': 'خبرها',
   'in_brief': 'خبر کوتاه',
   'deals': 'پیشنهاد خرید',
+  'map_categories': 'نقشه · دسته‌ها',
+  'topics': 'موضوع‌ها',
   'wiki_vehicles': 'ویکی · خودروها',
   'wiki_weapons': 'ویکی · سلاح‌ها',
   'wiki_animals': 'ویکی · حیوان‌ها',

@@ -17,6 +17,8 @@ void main() {
     expect(index.counts['in_brief'], greaterThanOrEqualTo(13));
     expect(index.counts['deals'], greaterThanOrEqualTo(9));
     expect(index.counts['tools'], greaterThanOrEqualTo(4));
+    expect(index.counts['map_categories'], greaterThanOrEqualTo(23));
+    expect(index.counts['topics'], greaterThanOrEqualTo(16));
     expect(index.counts['site_pages'], greaterThanOrEqualTo(4));
     expect(index.counts['wiki_vehicles'], greaterThanOrEqualTo(497));
     expect(index.counts['wiki_weapons'], greaterThanOrEqualTo(172));

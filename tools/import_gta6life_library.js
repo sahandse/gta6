@@ -12,6 +12,8 @@ const SECTIONS = [
   'in_brief',
   'deals',
   'tools',
+  'map_categories',
+  'topics',
   'wiki_vehicles',
   'wiki_weapons',
   'wiki_animals',
@@ -73,7 +75,14 @@ function cleanBody(body) {
 // The corpus file holds every article in both languages, one block per page.
 function parseArticles(corpus) {
   const articles = [];
-  const bodies = { guides: {}, news: {}, in_brief: {}, deals: {} };
+  const bodies = {
+    guides: {},
+    news: {},
+    in_brief: {},
+    deals: {},
+    map_categories: {},
+    topics: {},
+  };
   for (const block of corpus.split(/\n---\n/)) {
     if (!/^Langue\s*:\s*en\s*$/m.test(block)) continue;
     const title = (block.match(/^# (.+)$/m) || [])[1];
@@ -320,11 +329,13 @@ async function main() {
     ['deals', allEn.filter((u) => /\/en\/deals\/[^/]+\/$/.test(u)), parseArticlePage],
     ['in_brief', allEn.filter((u) => /\/en\/in-brief\/[^/]+\/$/.test(u)), parseBriefPage],
     ['tools', allEn.filter((u) => /\/en\/tools\/(?:[^/]+\/)?$/.test(u)), parseArticlePage],
-    [
-      'site_pages',
+        ['site_pages',
       ['about', 'contact', 'editorial-standards', 'privacy'].map((s) => `${BASE}/en/${s}/`),
       parseArticlePage,
     ],
+    ['map_categories', allEn.filter((u) => /\/en\/tools\/interactive-map\/[^/]+\/$/.test(u)), parseArticlePage],
+    ['topics', allEn.filter((u) => /\/en\/topics\/[^/]+\/$/.test(u)), parseArticlePage],
+    ['topics', [`${BASE}/en/topics/`], parseArticlePage],
   ];
 
   for (const [section, urls, parse] of extraGroups) {
