@@ -23,14 +23,13 @@ class ArticleStore {
   }
 
   Future<ArticleBody?> body(Article article) async {
-    final section =
-        _bodies[article.section] ??=
-            jsonDecode(
-                  await rootBundle.loadString(
-                    'assets/library/${article.section}.json',
-                  ),
-                )
-                as Map<String, dynamic>;
+    final section = _bodies[article.section] ??=
+        jsonDecode(
+              await rootBundle.loadString(
+                'assets/library/${article.section}.json',
+              ),
+            )
+            as Map<String, dynamic>;
     final row = section[article.id];
     if (row == null) return null;
     return ArticleBody.fromJson(row as Map<String, dynamic>);

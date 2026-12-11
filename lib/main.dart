@@ -109,41 +109,41 @@ class _BootstrapState extends State<Bootstrap> {
               articles: snapshot.data!.$3,
             );
           }
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('fa'),
-        supportedLocales: const [Locale('fa')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          fontFamily: 'Vazirmatn',
-          scaffoldBackgroundColor: const Color(0xff0c151c),
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xfff3b6c7),
-            brightness: Brightness.dark,
-          ),
-        ),
-        home: Scaffold(
-          body: Center(
-            child: snapshot.hasError
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('بارگذاری اطلاعات انجام نشد'),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          data = load();
-                        }),
-                        child: const Text('تلاش دوباره'),
-                      ),
-                    ],
-                  )
-                : const CircularProgressIndicator(),
-          ),
-        ),
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('fa'),
+            supportedLocales: const [Locale('fa')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: ThemeData(
+              brightness: Brightness.dark,
+              fontFamily: 'Vazirmatn',
+              scaffoldBackgroundColor: const Color(0xff0c151c),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xfff3b6c7),
+                brightness: Brightness.dark,
+              ),
+            ),
+            home: Scaffold(
+              body: Center(
+                child: snapshot.hasError
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('بارگذاری اطلاعات انجام نشد'),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              data = load();
+                            }),
+                            child: const Text('تلاش دوباره'),
+                          ),
+                        ],
+                      )
+                    : const CircularProgressIndicator(),
+              ),
+            ),
+          );
+        },
       );
-    },
-  );
 }
 
 class GuideApp extends StatelessWidget {

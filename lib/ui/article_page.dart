@@ -217,6 +217,9 @@ class ArticleText extends StatelessWidget {
         );
       }
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: blocks);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: blocks,
+    );
   }
 }

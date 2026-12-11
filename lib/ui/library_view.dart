@@ -13,11 +13,16 @@ const articleSections = <String, String>{
   'wiki_animals': 'ویکی · حیوان‌ها',
 };
 
-String articleSectionLabel(String section) => articleSections[section] ?? section;
+String articleSectionLabel(String section) =>
+    articleSections[section] ?? section;
 
 /// Lists every article of the source site: guides, news and the wiki pages.
 class LibraryView extends StatefulWidget {
-  const LibraryView({super.key, required this.store, required this.initialSection});
+  const LibraryView({
+    super.key,
+    required this.store,
+    required this.initialSection,
+  });
 
   final ArticleStore store;
   final String initialSection;
@@ -106,14 +111,17 @@ class _LibraryViewState extends State<LibraryView> {
               ? const Center(child: Text('نتیجه‌ای پیدا نشد.'))
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  itemCount: visible.length + (rows.length > visible.length ? 1 : 0),
+                  itemCount:
+                      visible.length + (rows.length > visible.length ? 1 : 0),
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     if (i == visible.length) {
                       return Center(
                         child: TextButton(
                           onPressed: () => setState(() => limit += 60),
-                          child: Text('${rows.length - visible.length} مورد بیشتر'),
+                          child: Text(
+                            '${rows.length - visible.length} مورد بیشتر',
+                          ),
                         ),
                       );
                     }
@@ -128,8 +136,7 @@ class _LibraryViewState extends State<LibraryView> {
                       ),
                       subtitle: Text(
                         [
-                          if (article.published.isNotEmpty)
-                            article.published,
+                          if (article.published.isNotEmpty) article.published,
                           if (article.category.isNotEmpty) article.category,
                           '${article.words} واژه',
                         ].join(' · '),
@@ -152,5 +159,7 @@ Future<void> openArticle(
   ArticleStore store,
   Article article,
 ) => Navigator.of(context).push(
-  MaterialPageRoute<void>(builder: (_) => ArticlePage(article: article, store: store)),
+  MaterialPageRoute<void>(
+    builder: (_) => ArticlePage(article: article, store: store),
+  ),
 );
