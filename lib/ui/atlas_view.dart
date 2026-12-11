@@ -165,7 +165,14 @@ class _AtlasViewState extends State<AtlasView> {
               (!e.spoiler || widget.revealSpoilers),
         )
         .toList();
-    final categories = all.map((e) => e.category).toSet().toList()..sort();
+    final counts = <String, int>{};
+    for (final entry in all) {
+      counts[entry.category] = (counts[entry.category] ?? 0) + 1;
+    }
+    final categoryRows = counts.entries
+        .map((row) => (row.key, row.value))
+        .toList()
+      ..sort((a, b) => b.$2.compareTo(a.$2));
     final entries = all
         .where(
           (e) =>
@@ -195,50 +202,59 @@ class _AtlasViewState extends State<AtlasView> {
         ),
         if (!official) ...[
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              onChanged: (q) => setState(() {
-                query = q;
-                selected = null;
-              }),
-              decoration: const InputDecoration(
-                hintText: 'جست‌وجوی مکان، فروشگاه، آیتم…',
-                prefixIcon: Icon(Icons.search),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Row(
               children: [
                 Expanded(
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    value: category,
-                    items: [
-                      const DropdownMenuItem(
-                        value: 'all',
-                        child: Text('همهٔ دسته‌ها'),
-                      ),
-                      ...categories.map(
-                        (s) => DropdownMenuItem(
-                          value: s,
-                          child: Text(
-                            s,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
-                    onChanged: (v) => setState(() {
-                      category = v!;
+                  child: TextField(
+                    onChanged: (q) => setState(() {
+                      query = q;
                       selected = null;
                     }),
+                    decoration: InputDecoration(
+                      hintText: 'جست‌وجوی جای، دسته یا آیتم…',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      filled: true,
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text('${entries.length} نشان'),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                MapFilterChip(
+                  label: 'همهٔ نقشه',
+                  count: all.length,
+                  color: const Color(0xffc7aef5),
+                  selected: category == 'all',
+                  onTap: () => setState(() {
+                    category = 'all';
+                    selected = null;
+                  }),
+                ),
+                for (final row in categoryRows)
+                  MapFilterChip(
+                    label: row.$1,
+                    count: row.$2,
+                    color: mapCategoryColor(row.$1),
+                    selected: category == row.$1,
+                    onTap: () => setState(() {
+                      category = row.$1;
+                      selected = null;
+                    }),
+                  ),
               ],
             ),
           ),
@@ -281,7 +297,7 @@ class _AtlasViewState extends State<AtlasView> {
                   children: [
                     Positioned.fill(
                       child: ColoredBox(
-                        color: const Color(0xff10222c),
+                        color: const Color(0xff1d002e),
                         child: InteractiveViewer(
                           transformationController: transform,
                           constrained: false,
@@ -403,38 +419,100 @@ class _AtlasViewState extends State<AtlasView> {
                     ),
                     if (selected case final e? when !official)
                       Positioned(
-                        bottom: 48,
+                        bottom: 42,
                         left: 12,
                         right: 12,
-                        child: Card(
-                          child: ListTile(
-                            leading: SizedBox(
-                              width: 50,
-                              height: 50,
-                              child: EntryArtwork(
-                                entry: e,
-                                hidden: e.spoiler && !widget.revealSpoilers,
-                                showCaption: false,
-                              ),
-                            ),
-                            title: Text(
-                              e.spoiler && !widget.revealSpoilers
-                                  ? 'آیتم دارای اسپویل'
-                                  : e.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              e.category,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                        child: Material(
+                          color: const Color(0xf21d002e),
+                          elevation: 10,
+                          borderRadius: BorderRadius.circular(18),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
                             onTap: () => widget.onOpen(e),
-                            trailing: IconButton(
-                              onPressed: () => setState(() {
-                                selected = null;
-                              }),
-                              icon: const Icon(Icons.close),
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: SizedBox(
+                                      width: 64,
+                                      height: 64,
+                                      child: EntryArtwork(
+                                        entry: e,
+                                        hidden:
+                                            e.spoiler &&
+                                            !widget.revealSpoilers,
+                                        showCaption: false,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          e.category.toUpperCase(),
+                                          textDirection: TextDirection.ltr,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            letterSpacing: .6,
+                                            fontWeight: FontWeight.w700,
+                                            color: mapCategoryColor(
+                                              e.category,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          e.spoiler &&
+                                                  !widget.revealSpoilers
+                                              ? 'آیتم دارای اسپویل'
+                                              : e.title,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Color(0xfff4ecdd),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          [
+                                            if (e.region.isNotEmpty) e.region,
+                                            e.status,
+                                          ].join(' · '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: Color(0x99f4ecdd),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'بستن',
+                                    onPressed: () => setState(() {
+                                      selected = null;
+                                    }),
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      color: Color(0xccf4ecdd),
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.chevron_left_rounded,
+                                    color: Color(0xccf4ecdd),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -444,7 +522,7 @@ class _AtlasViewState extends State<AtlasView> {
                       left: 0,
                       right: 0,
                       child: ColoredBox(
-                        color: const Color(0xea101820),
+                        color: const Color(0xd91d002e),
                         child: Padding(
                           padding: const EdgeInsets.all(6),
                           child: Text(
@@ -455,7 +533,7 @@ class _AtlasViewState extends State<AtlasView> {
                             textDirection: TextDirection.ltr,
                             style: const TextStyle(
                               fontSize: 9,
-                              color: Colors.white70,
+                              color: Color(0x99f4ecdd),
                             ),
                           ),
                         ),
@@ -470,6 +548,154 @@ class _AtlasViewState extends State<AtlasView> {
       ],
     );
   }
+}
+
+/// One category of the interactive map: colour dot, name and spot count.
+class MapFilterChip extends StatelessWidget {
+  const MapFilterChip({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: Material(
+        color: selected ? color.withAlpha(56) : const Color(0x14f4ecdd),
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? color : const Color(0x2ef4ecdd)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xfff4ecdd),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Colours of the gta6-life.com map, picked by the words of a category.
+Color mapCategoryColor(String category) {
+  final name = category.toLowerCase();
+  bool has(List<String> words) => words.any(name.contains);
+  if (has(['card', 'comic'])) return const Color(0xffffd46b);
+  if (has(['weapon', 'ammu', 'gun', 'knife'])) return const Color(0xffb3a1e8);
+  if (has([
+    'vehicle',
+    'car',
+    'boat',
+    'air',
+    'helipad',
+    'bus',
+    'transport',
+    'ferry',
+    'marina',
+  ])) {
+    return const Color(0xff49d3d8);
+  }
+  if (has(['food', 'bar', 'cafe', 'café', 'takeout', 'drink', 'liquor'])) {
+    return const Color(0xffd8e0ec);
+  }
+  if (has([
+    'police',
+    'hospital',
+    'fire',
+    'atm',
+    'bank',
+    'government',
+    'safe',
+  ])) {
+    return const Color(0xff80abc0);
+  }
+  if (has([
+    'stunt',
+    'race',
+    'jump',
+    'parachut',
+    'flight',
+    'sport',
+    'golf',
+    'basket',
+    'drone',
+  ])) {
+    return const Color(0xffe4d8fb);
+  }
+  if (has(['loot', 'package', 'box', 'container'])) {
+    return const Color(0xffe8c9a0);
+  }
+  if (has(['treasure', 'meteorite', 'watch', 'bottle'])) {
+    return const Color(0xfffff9cb);
+  }
+  if (has(['art', 'mural', 'easter', 'legend'])) return const Color(0xffe5a2a5);
+  if (has(['waink'])) return const Color(0xfff2b4e4);
+  if (has([
+    'shop',
+    'store',
+    'clothes',
+    'salon',
+    'tattoo',
+    'garage',
+    'electronics',
+    'shoe',
+    'convenience',
+    'market',
+  ])) {
+    return const Color(0xffffb2c6);
+  }
+  if (has(['gang', 'robbery', 'illegal', 'lab'])) return const Color(0xffd97a9f);
+  if (has([
+    'landmark',
+    'building',
+    'natural',
+    'city',
+    'hotel',
+    'airport',
+    'bridge',
+  ])) {
+    return const Color(0xffc7aef5);
+  }
+  return const Color(0xffb9e4a8);
 }
 
 class MapCluster {
