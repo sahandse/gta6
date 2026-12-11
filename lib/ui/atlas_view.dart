@@ -61,9 +61,8 @@ class _AtlasViewState extends State<AtlasView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (iconStream == null) {
-      iconStream = const AssetImage(
-        'assets/map/game-icons.webp',
-      ).resolve(createLocalImageConfiguration(context));
+      iconStream = const AssetImage('assets/map/game-icons.webp')
+          .resolve(createLocalImageConfiguration(context));
       iconStream!.addListener(iconListener);
     }
   }
@@ -169,10 +168,9 @@ class _AtlasViewState extends State<AtlasView> {
     for (final entry in all) {
       counts[entry.category] = (counts[entry.category] ?? 0) + 1;
     }
-    final categoryRows = counts.entries
-        .map((row) => (row.key, row.value))
-        .toList()
-      ..sort((a, b) => b.$2.compareTo(a.$2));
+    final categoryRows =
+        counts.entries.map((row) => (row.key, row.value)).toList()
+          ..sort((a, b) => b.$2.compareTo(a.$2));
     final entries = all
         .where(
           (e) =>
@@ -441,8 +439,7 @@ class _AtlasViewState extends State<AtlasView> {
                                       child: EntryArtwork(
                                         entry: e,
                                         hidden:
-                                            e.spoiler &&
-                                            !widget.revealSpoilers,
+                                            e.spoiler && !widget.revealSpoilers,
                                         showCaption: false,
                                       ),
                                     ),
@@ -463,15 +460,12 @@ class _AtlasViewState extends State<AtlasView> {
                                             fontSize: 10,
                                             letterSpacing: .6,
                                             fontWeight: FontWeight.w700,
-                                            color: mapCategoryColor(
-                                              e.category,
-                                            ),
+                                            color: mapCategoryColor(e.category),
                                           ),
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
-                                          e.spoiler &&
-                                                  !widget.revealSpoilers
+                                          e.spoiler && !widget.revealSpoilers
                                               ? 'آیتم دارای اسپویل'
                                               : e.title,
                                           maxLines: 2,
@@ -587,7 +581,10 @@ class MapFilterChip extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 const SizedBox(width: 7),
                 Text(
@@ -683,7 +680,8 @@ Color mapCategoryColor(String category) {
   ])) {
     return const Color(0xffffb2c6);
   }
-  if (has(['gang', 'robbery', 'illegal', 'lab'])) return const Color(0xffd97a9f);
+  if (has(['gang', 'robbery', 'illegal', 'lab']))
+    return const Color(0xffd97a9f);
   if (has([
     'landmark',
     'building',
