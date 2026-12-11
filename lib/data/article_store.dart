@@ -52,8 +52,9 @@ class ArticleStore {
   }
 
   Future<Map<String, dynamic>> _section(String section) async =>
-      _bodies[section] ??= jsonDecode(
-            await rootBundle.loadString('assets/library/$section.json'),
-          )
-          as Map<String, dynamic>;
+      _bodies[section] ??=
+          jsonDecode(
+                await rootBundle.loadString('assets/library/$section.json'),
+              )
+              as Map<String, dynamic>;
 }
