@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/article_store.dart';
 import 'data/library_store.dart';
 import 'models/catalog.dart';
 import 'ui/shell.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
       'Open GTA 6 Map': 'licenses/OPEN_GTA_MAP_CC_BY.txt',
       'Map icon glyphs': 'licenses/OPEN_GTA_MAP_ICONS_ISC.txt',
       'GTA6 LIFE cheat list': 'licenses/GTA6_LIFE_CHEATS.md',
+      'GTA6 LIFE articles and wiki': 'licenses/GTA6_LIFE_LIBRARY.md',
     }.entries) {
       yield LicenseEntryWithLineBreaks([
         entry.key,
@@ -38,8 +40,8 @@ class Bootstrap extends StatefulWidget {
 }
 
 class _BootstrapState extends State<Bootstrap> {
-  late Future<(Catalog, LibraryStore)> data = load();
-  Future<(Catalog, LibraryStore)> load() async {
+  late Future<(Catalog, LibraryStore, ArticleStore)> data = load();
+  Future<(Catalog, LibraryStore, ArticleStore)> load() async {
     final base =
         jsonDecode(await rootBundle.loadString('assets/data/guide_core.json'))
             as Map<String, dynamic>;
@@ -90,16 +92,23 @@ class _BootstrapState extends State<Bootstrap> {
     ], imageOverrides: images);
     final library = LibraryStore(await SharedPreferences.getInstance());
     await library.load();
-    return (catalog, library);
+    final articles = ArticleStore();
+    await articles.load();
+    return (catalog, library, articles);
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<(Catalog, LibraryStore)>(
-    future: data,
-    builder: (context, snapshot) {
-      if (snapshot.hasData) {
-        return GuideApp(catalog: snapshot.data!.$1, library: snapshot.data!.$2);
-      }
+  Widget build(BuildContext context) =>
+      FutureBuilder<(Catalog, LibraryStore, ArticleStore)>(
+        future: data,
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            return GuideApp(
+              catalog: snapshot.data!.$1,
+              library: snapshot.data!.$2,
+              articles: snapshot.data!.$3,
+            );
+          }
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('fa'),
@@ -138,9 +147,15 @@ class _BootstrapState extends State<Bootstrap> {
 }
 
 class GuideApp extends StatelessWidget {
-  const GuideApp({super.key, required this.catalog, required this.library});
+  const GuideApp({
+    super.key,
+    required this.catalog,
+    required this.library,
+    required this.articles,
+  });
   final Catalog catalog;
   final LibraryStore library;
+  final ArticleStore articles;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
@@ -153,7 +168,7 @@ class GuideApp extends StatelessWidget {
       themeMode: library.dark ? ThemeMode.dark : ThemeMode.light,
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
-      home: GuideShell(catalog: catalog, library: library),
+      home: GuideShell(catalog: catalog, library: library, articles: articles),
     ),
   );
   ThemeData theme(Brightness brightness) {

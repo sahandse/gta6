@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/article_store.dart';
 import '../data/library_store.dart';
 import '../models/catalog.dart';
 import 'atlas_view.dart';
 import 'cheat_panel.dart';
 import 'entry_artwork.dart';
+import 'library_view.dart';
 
 const kinds = <String, String>{
   'all': 'همه',
@@ -70,9 +72,15 @@ Future<void> openSource(BuildContext context, String url) async {
 }
 
 class GuideShell extends StatefulWidget {
-  const GuideShell({super.key, required this.catalog, required this.library});
+  const GuideShell({
+    super.key,
+    required this.catalog,
+    required this.library,
+    required this.articles,
+  });
   final Catalog catalog;
   final LibraryStore library;
+  final ArticleStore articles;
   @override
   State<GuideShell> createState() => _GuideShellState();
 }
@@ -108,7 +116,9 @@ class _GuideShellState extends State<GuideShell> {
   );
   @override
   Widget build(BuildContext context) {
-    final catalog = widget.catalog, library = widget.library;
+    final catalog = widget.catalog;
+    final library = widget.library;
+    final articles = widget.articles;
     final destinations = [
       const NavigationDestination(
         icon: Icon(Icons.home_outlined),
@@ -122,6 +132,11 @@ class _GuideShellState extends State<GuideShell> {
       const NavigationDestination(
         icon: Icon(Icons.grid_view_rounded),
         label: 'دانشنامه',
+      ),
+      const NavigationDestination(
+        icon: Icon(Icons.article_outlined),
+        selectedIcon: Icon(Icons.article_rounded),
+        label: 'کتابخانه',
       ),
       const NavigationDestination(
         icon: Icon(Icons.bookmark_border_rounded),
@@ -155,7 +170,8 @@ class _GuideShellState extends State<GuideShell> {
         favoritesOnly: favoritesOnly,
         onOpen: details,
       ),
-      3 => CollectionView(catalog: catalog, library: library, onOpen: details),
+      3 => LibraryView(store: articles, initialSection: 'guides'),
+      4 => CollectionView(catalog: catalog, library: library, onOpen: details),
       _ => SettingsView(catalog: catalog, library: library),
     };
     return Scaffold(
