@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/article_store.dart';
@@ -37,18 +39,50 @@ class _LibraryViewState extends State<LibraryView> {
   final query = TextEditingController();
   String filter = '';
   int limit = 60;
+  Set<String> hits = const {};
+  bool searchPending = false;
+  int searchToken = 0;
+  Timer? debounce;
 
   @override
   void dispose() {
+    debounce?.cancel();
     query.dispose();
     super.dispose();
+  }
+
+  bool get searching => filter.trim().isNotEmpty;
+
+  void onQueryChanged(String value) {
+    debounce?.cancel();
+    final token = ++searchToken;
+    setState(() {
+      filter = value;
+      limit = 60;
+      hits = const {};
+      searchPending = searching;
+    });
+    if (!searching) return;
+    debounce = Timer(const Duration(milliseconds: 250), () async {
+      final found = await widget.store.search(value);
+      if (!mounted || token != searchToken) return;
+      setState(() {
+        hits = found;
+        searchPending = false;
+      });
+    });
   }
 
   List<Article> get results {
     final index = widget.store.index;
     if (index == null) return const [];
+    if (!searching) {
+      return index.articles
+          .where((a) => a.section == section)
+          .toList(growable: false);
+    }
     return index.articles
-        .where((a) => a.section == section && a.matches(filter))
+        .where((a) => a.matches(filter) || hits.contains(a.id))
         .toList(growable: false);
   }
 
@@ -72,14 +106,13 @@ class _LibraryViewState extends State<LibraryView> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search_rounded),
-              hintText: 'جست‌وجو در ${articleSectionLabel(section)}',
+              hintText: searching
+                  ? 'جست‌وجو در ${index.articles.length} صفحهٔ کتابخانه'
+                  : 'جست‌وجو در ${articleSectionLabel(section)}',
               border: const OutlineInputBorder(),
               isDense: true,
             ),
-            onChanged: (value) => setState(() {
-              filter = value;
-              limit = 60;
-            }),
+            onChanged: onQueryChanged,
           ),
         ),
         SizedBox(
@@ -109,7 +142,11 @@ class _LibraryViewState extends State<LibraryView> {
         ),
         Expanded(
           child: visible.isEmpty
-              ? const Center(child: Text('نتیجه‌ای پیدا نشد.'))
+              ? Center(
+                  child: searchPending
+                      ? const CircularProgressIndicator()
+                      : const Text('نتیجه‌ای پیدا نشد.'),
+                )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   itemCount:
@@ -137,6 +174,7 @@ class _LibraryViewState extends State<LibraryView> {
                       ),
                       subtitle: Text(
                         [
+                          if (searching) articleSectionLabel(article.section),
                           if (article.published.isNotEmpty) article.published,
                           if (article.category.isNotEmpty) article.category,
                           '${article.words} واژه',
