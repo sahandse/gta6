@@ -40,21 +40,25 @@ class Bootstrap extends StatefulWidget {
 class _BootstrapState extends State<Bootstrap> {
   late Future<(Catalog, LibraryStore)> data = load();
   Future<(Catalog, LibraryStore)> load() async {
-    final base = jsonDecode(
-      await rootBundle.loadString('assets/data/guide_core.json'),
-    ) as Map<String, dynamic>;
-    final town = jsonDecode(
-      await rootBundle.loadString('assets/data/town_catalog.json'),
-    ) as Map<String, dynamic>;
-    final game = jsonDecode(
-      await rootBundle.loadString('assets/data/game_map_catalog.json'),
-    ) as Map<String, dynamic>;
-    final cheats = jsonDecode(
-      await rootBundle.loadString('assets/data/cheats_catalog.json'),
-    ) as Map<String, dynamic>;
-    final official = jsonDecode(
-      await rootBundle.loadString('assets/official/manifest.json'),
-    ) as Map<String, dynamic>;
+    final base =
+        jsonDecode(await rootBundle.loadString('assets/data/guide_core.json'))
+            as Map<String, dynamic>;
+    final town =
+        jsonDecode(await rootBundle.loadString('assets/data/town_catalog.json'))
+            as Map<String, dynamic>;
+    final game =
+        jsonDecode(
+              await rootBundle.loadString('assets/data/game_map_catalog.json'),
+            )
+            as Map<String, dynamic>;
+    final cheats =
+        jsonDecode(
+              await rootBundle.loadString('assets/data/cheats_catalog.json'),
+            )
+            as Map<String, dynamic>;
+    final official =
+        jsonDecode(await rootBundle.loadString('assets/official/manifest.json'))
+            as Map<String, dynamic>;
     final images = <String, dynamic>{
       for (final id in [
         'vice-city',

@@ -19,15 +19,17 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final store = LibraryStore(await SharedPreferences.getInstance());
       await store.load();
-      final base = jsonDecode(
-        File('assets/data/guide_core.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      final town = jsonDecode(
-        File('assets/data/town_catalog.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      final game = jsonDecode(
-        File('assets/data/game_map_catalog.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
+      final base =
+          jsonDecode(File('assets/data/guide_core.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final town =
+          jsonDecode(File('assets/data/town_catalog.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final game =
+          jsonDecode(
+                File('assets/data/game_map_catalog.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
       final catalog = Catalog.combine([base, town, game]);
       await tester.pumpWidget(GuideApp(catalog: catalog, library: store));
       await tester.pumpAndSettle();

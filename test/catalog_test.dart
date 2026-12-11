@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:leonida_guide/models/catalog.dart';
 
 void main() {
-  final json = jsonDecode(
-    File('assets/data/catalog.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
+  final json =
+      jsonDecode(File('assets/data/catalog.json').readAsStringSync())
+          as Map<String, dynamic>;
   final catalog = Catalog.fromJson(json);
   test('Imported records have unique IDs and attributable sources', () {
     expect(catalog.entries.length, 3599);

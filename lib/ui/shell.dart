@@ -327,8 +327,9 @@ class HomeView extends StatelessWidget {
         children: [
           Text(
             'کاوش',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const Spacer(),
           Text(
@@ -605,7 +606,8 @@ class _CatalogViewState extends State<CatalogView> {
         Expanded(
           child: entries.isEmpty
               ? const EmptyView(
-                  text: 'داده‌ای برای این انتخاب موجود نیست.\nعبارت جست‌وجو یا فیلترها را تغییر بده.',
+                  text:
+                      'داده‌ای برای این انتخاب موجود نیست.\nعبارت جست‌وجو یا فیلترها را تغییر بده.',
                 )
               : ListView.builder(
                   padding: const EdgeInsets.all(12),
