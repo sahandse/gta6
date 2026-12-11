@@ -30,8 +30,9 @@ void main() {
         isTrue,
         reason: article.url,
       );
-      final section =
-          bodies[article.section] ??= readJson('assets/library/${article.section}.json');
+      final section = bodies[article.section] ??= readJson(
+        'assets/library/${article.section}.json',
+      );
       final row = section[article.id] as Map<String, dynamic>?;
       expect(row, isNotNull, reason: article.id);
       expect((row!['body'] as String).trim(), isNotEmpty, reason: article.id);
