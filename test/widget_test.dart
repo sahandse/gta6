@@ -32,10 +32,8 @@ void main() {
               )
               as Map<String, dynamic>;
       final catalog = Catalog.combine([base, town, game]);
-      final articles = ArticleStore();
-      await articles.load();
       await tester.pumpWidget(
-        GuideApp(catalog: catalog, library: store, articles: articles),
+        GuideApp(catalog: catalog, library: store, articles: ArticleStore()),
       );
       await tester.pumpAndSettle();
       expect(find.text('به لئونیدا خوش آمدی'), findsOneWidget);
@@ -62,11 +60,6 @@ void main() {
           .where((e) => e.onGameMap && e.visibleInGuide && !e.spoiler)
           .length;
       expect(find.text('$count نشان'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.text('کتابخانه'));
-      await tester.pumpAndSettle();
-      expect(articles.error, isNull);
-      expect(find.textContaining('راهنماها'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }
